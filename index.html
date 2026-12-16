@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>dbroot / Fexzploit</title>
+<title>DBroot / Fexzploit</title>
 <style>
   :root {
     --bg: #0b0a12;
@@ -122,6 +122,12 @@
   }
   a.button.secondary::after { display: none; }
   a.button.secondary:hover { border-color: var(--cyan); box-shadow: 0 10px 24px rgba(69,230,255,0.2); }
+  a.button.stripes {
+    color: var(--text);
+    background: linear-gradient(135deg, #ff4fa3, #9b6dff, #45e6ff);
+    background-size: 220% 220%;
+    animation: gradientShift 5s ease infinite;
+  }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 36px; }
   .card {
     background: rgba(21, 19, 33, 0.86);
@@ -165,6 +171,87 @@
     padding-bottom: 40px;
   }
   footer a { color: var(--cyan); }
+
+  /* Custom cursor */
+  @media (hover: hover) and (pointer: fine) {
+    *, *::before, *::after {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 2L4 25L10 19L15 29L19 27L14 17L23 17Z' fill='%239b6dff' stroke='%2345e6ff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+    }
+    .cursor-dot, .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 50%;
+      will-change: transform;
+    }
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      margin: -4px 0 0 -4px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      border: 1.5px solid rgba(155, 109, 255, 0.85);
+      box-shadow: 0 0 14px rgba(155, 109, 255, 0.45);
+      transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease, border-color 0.2s ease;
+    }
+    .cursor-ring.active {
+      width: 52px;
+      height: 52px;
+      margin: -26px 0 0 -26px;
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(69, 230, 255, 0.55);
+    }
+  }
+
+  /* Music toggle */
+  .music-toggle {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 10000;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid #4b3f7a;
+    background: rgba(21, 19, 33, 0.92);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .music-toggle:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 8px 26px rgba(69,230,255,0.22);
+    transform: translateY(-2px);
+  }
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .eq i {
+    display: block;
+    width: 3px;
+    height: 4px;
+    background: var(--cyan);
+    border-radius: 1px;
+  }
+  .music-toggle.playing .eq i { animation: eqBounce 0.9s ease-in-out infinite; }
+  .music-toggle.playing .eq i:nth-child(2) { animation-delay: 0.15s; }
+  .music-toggle.playing .eq i:nth-child(3) { animation-delay: 0.3s; }
+  .music-toggle.playing .eq i:nth-child(4) { animation-delay: 0.45s; }
+
+  @keyframes eqBounce {
+    0%, 100% { height: 4px; }
+    50% { height: 14px; background: var(--purple); }
+  }
   @keyframes titleIn {
     from { opacity: 0; transform: translateY(-18px) scale(0.96); filter: blur(6px); }
     to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
@@ -211,14 +298,16 @@
 <canvas id="bg-canvas" aria-hidden="true"></canvas>
 <div class="glow-orb orb-1" aria-hidden="true"></div>
 <div class="glow-orb orb-2" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
 
 <header class="hero">
-  <div class="badge"><span class="dot"></span> dbroot · Quest builds · mod menu</div>
-  <h1><span class="purple">db</span><span class="cyan">root</span></h1>
-  <p class="tagline">Modded Singularity builds for Meta Quest 3 and Quest 3S, a dbroot boot animation, and an injectable dbroot Mod Menu for Gorilla Tag fan games.</p>
+  <div class="badge"><span class="dot"></span> DBroot · Quest builds · mod menu</div>
+  <h1><span class="purple">DB</span><span class="cyan">root</span></h1>
+  <p class="tagline">Modded Singularity builds for Meta Quest 3 and Quest 3S, a DBroot boot animation, and an injectable DBroot Mod Menu for Gorilla Tag fan games.</p>
   <div class="buttons">
-    <a class="button" href="Fexzploit.apk" download>Download Fexzploit.apk</a>
-    <a class="button secondary" href="DBrootModMenu.apk" download>Download dbroot Mod Menu</a>
+    <a class="button" href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">Download (Releases)</a>
+    <a class="button secondary" href="https://stripes.lol/fexz" target="_blank" rel="noopener">stripes.lol/fexz</a>
     <a class="button secondary" href="https://github.com/casefir/dbroot">View source on GitHub</a>
   </div>
 </header>
@@ -226,25 +315,23 @@
 <main>
   <section class="grid">
     <div class="card">
-      <h2>Fexzploit (dbroot)</h2>
-      <p>Based on Singularity-Fexz, with the app renamed to <strong>dbroot</strong> and a new dbroot boot animation.</p>
+      <h2>Fexzploit (DBroot)</h2>
+      <p>Based on Singularity-Fexz, with the app renamed to <strong>DBroot</strong> and a new DBroot boot animation.</p>
       <p>Package: <code>casefir.db.root</code><br>Version: 67<br>Target: Quest 3S build <code>4183210024500610</code></p>
       <ul class="dl">
-        <li><a href="Fexzploit.apk" download>Fexzploit.apk</a></li>
-        <li><a href="Fexzploit.apk.idsig" download>Fexzploit.apk.idsig</a></li>
-        <li><a href="Singularity-Fexz.apk" download>Singularity-Fexz.apk (previous build)</a></li>
-        <li><a href="Singularity.apk" download>Singularity.apk (original)</a></li>
+        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">Fexzploit.apk</a></li>
+        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">DBroot Mod Menu</a></li>
+        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">All releases</a></li>
       </ul>
     </div>
 
     <div class="card">
-      <h2>dbroot Mod Menu</h2>
+      <h2>DBroot Mod Menu</h2>
       <p>Injects a native mod menu into arm64 Unity IL2CPP Gorilla Tag fan games. Needs root (<code>su</code>).</p>
       <p>Mods: Speed Boost, Low Gravity, Freeze Time, FPS Unlock, Tag All (best effort).</p>
       <ul class="dl">
-        <li><a href="DBrootModMenu.apk" download>DBrootModMenu.apk</a></li>
-        <li><a href="DBrootModMenu.apk.idsig" download>DBrootModMenu.apk.idsig</a></li>
-        <li><a href="DBroot-sources.zip" download>dbroot-sources.zip</a></li>
+        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">DBrootModMenu.apk</a></li>
+        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">All downloads on Releases</a></li>
       </ul>
     </div>
 
@@ -265,6 +352,7 @@
         <li><a href="https://github.com/casefir/dbroot/tree/main/modmenu">modmenu/</a></li>
         <li><a href="https://github.com/casefir/dbroot/tree/main/tools">tools/</a></li>
         <li><a href="https://github.com/casefir/dbroot/tree/main/exploit">exploit/</a></li>
+        <li><a href="https://stripes.lol/fexz" target="_blank" rel="noopener">stripes.lol/fexz</a></li>
       </ul>
     </div>
 
@@ -276,8 +364,14 @@
 </main>
 
 <footer>
-  dbroot / Fexzploit by casefir · <a href="https://github.com/casefir/dbroot">github.com/casefir/dbroot</a>
+  DBroot / Fexzploit by casefir · <a href="https://stripes.lol/fexz" target="_blank" rel="noopener">stripes.lol/fexz</a> · <a href="https://github.com/casefir/dbroot">github.com/casefir/dbroot</a>
 </footer>
+
+<button class="music-toggle" id="music-toggle" type="button" aria-label="Toggle background music" aria-pressed="false">
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span id="music-label">Music: OFF</span>
+</button>
+<audio id="bg-music" preload="none"></audio>
 
 <script>
 (function () {
@@ -297,6 +391,96 @@
     cards.forEach(function (card) { observer.observe(card); });
   } else {
     cards.forEach(function (card) { card.classList.add('visible'); });
+  }
+
+  // Custom cursor follower.
+  var dot = document.getElementById('cursor-dot');
+  var ring = document.getElementById('cursor-ring');
+  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (dot && ring && finePointer) {
+    var mx = window.innerWidth / 2, my = window.innerHeight / 2;
+    var rx = mx, ry = my;
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      mx = e.clientX;
+      my = e.clientY;
+      dot.style.transform = 'translate3d(' + mx + 'px, ' + my + 'px, 0)';
+      var hit = e.target && e.target.closest ? e.target.closest('a, button, .card') : null;
+      ring.classList.toggle('active', !!hit);
+    }, { passive: true });
+    (function follow() {
+      rx += (mx - rx) * 0.18;
+      ry += (my - ry) * 0.18;
+      ring.style.transform = 'translate3d(' + rx + 'px, ' + ry + 'px, 0)';
+      requestAnimationFrame(follow);
+    })();
+  }
+
+  // Background music playlist. Browsers need a click before sound can start.
+  var audio = document.getElementById('bg-music');
+  var musicBtn = document.getElementById('music-toggle');
+  var musicLabel = document.getElementById('music-label');
+  var tracks = [
+    'page-music/COLD TEARS.mp3',
+    'page-music/Dead Inside.mp3',
+    'page-music/Dream Space (Sped Up).mp3',
+    'page-music/VYZEE - SOPHIE (Extended Remix)(slowed & reverb) tiktok version (if we can go up).mp3'
+  ];
+  var trackIndex = 0;
+  var playing = false;
+  var userPaused = false;
+
+  function loadTrack(i) {
+    if (!audio || !tracks.length) return;
+    trackIndex = i % tracks.length;
+    audio.src = encodeURI(tracks[trackIndex]);
+  }
+  function setUi(on) {
+    playing = on;
+    if (musicBtn) {
+      musicBtn.classList.toggle('playing', on);
+      musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (musicLabel) musicLabel.textContent = on ? 'Music: ON' : 'Music: OFF';
+  }
+  function startMusic() {
+    if (!audio) return;
+    audio.volume = 0.45;
+    var p = audio.play();
+    if (p && p.then) {
+      p.then(function () { setUi(true); }).catch(function () { setUi(false); });
+    } else {
+      setUi(!audio.paused);
+    }
+  }
+  function stopMusic() {
+    if (!audio) return;
+    audio.pause();
+    setUi(false);
+  }
+
+  if (audio && musicBtn) {
+    loadTrack(0);
+    audio.addEventListener('ended', function () {
+      loadTrack(trackIndex + 1);
+      if (playing && !userPaused) startMusic();
+    });
+    musicBtn.addEventListener('click', function () {
+      if (audio.paused) {
+        userPaused = false;
+        startMusic();
+      } else {
+        userPaused = true;
+        stopMusic();
+      }
+    });
+    // Try autoplay, then start on the first click if the browser blocked it.
+    startMusic();
+    document.addEventListener('click', function onFirst(e) {
+      if (userPaused || playing) return;
+      if (e.target && e.target.closest && e.target.closest('#music-toggle')) return;
+      startMusic();
+    }, true);
   }
 
   // Gentle particle field.

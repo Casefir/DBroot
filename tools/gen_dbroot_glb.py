@@ -1,25 +1,35 @@
 #!/usr/bin/env python3
-"""Generate a DBROOT 3D text boot animation GLB (matches the Fexz GLB layout)."""
+"""Generate the DBroot boot animation GLB.
+
+Scene: a rotating 3D VR headset (matching the site's ASCII headset shape)
+above a static ASCII-art "DBroot" wordmark. Site colors: orange + off-white.
+"""
 import json
+import math
 import struct
 import sys
+
+ORANGE = [1.0, 0.42, 0.11]
+WHITE = [0.91, 0.91, 0.89]
+DARK = [0.035, 0.04, 0.05]
+
+MATERIALS = [
+    ('DBrootOrange', ORANGE, [0.55, 0.20, 0.04]),
+    ('DBrootWhite', WHITE, [0.38, 0.38, 0.36]),
+    ('DBrootDark', DARK, [0.0, 0.0, 0.0]),
+]
+MAT_INDEX = {name: i for i, (name, _, _) in enumerate(MATERIALS)}
 
 
 def box(cx, cy, cz, sx, sy, sz):
     """Axis-aligned box as (positions, normals, indices)."""
     hx, hy, hz = sx / 2.0, sy / 2.0, sz / 2.0
     faces = [
-        # +X
         ([(hx, -hy, -hz), (hx, hy, -hz), (hx, hy, hz), (hx, -hy, hz)], (1, 0, 0)),
-        # -X
         ([(-hx, -hy, hz), (-hx, hy, hz), (-hx, hy, -hz), (-hx, -hy, -hz)], (-1, 0, 0)),
-        # +Y
         ([(-hx, hy, -hz), (-hx, hy, hz), (hx, hy, hz), (hx, hy, -hz)], (0, 1, 0)),
-        # -Y
         ([(-hx, -hy, hz), (-hx, -hy, -hz), (hx, -hy, -hz), (hx, -hy, hz)], (0, -1, 0)),
-        # +Z
         ([(-hx, -hy, hz), (hx, -hy, hz), (hx, hy, hz), (-hx, hy, hz)], (0, 0, 1)),
-        # -Z
         ([(hx, -hy, -hz), (-hx, -hy, -hz), (-hx, hy, -hz), (hx, hy, -hz)], (0, 0, -1)),
     ]
     pos, nrm, idx = [], [], []
@@ -32,54 +42,144 @@ def box(cx, cy, cz, sx, sy, sz):
     return pos, nrm, idx
 
 
-# Rectangles per letter in (u, v) space, u in [0, W], v in [0, H].
-W, H, T, GAP = 0.80, 1.60, 0.20, 0.22
+class Mesh:
+    def __init__(self):
+        self.buckets = {}
+
+    def bucket(self, mat):
+        if mat not in self.buckets:
+            self.buckets[mat] = {'pos': [], 'nrm': [], 'idx': []}
+        return self.buckets[mat]
+
+    def add_box(self, mat, cx, cy, cz, sx, sy, sz):
+        b = self.bucket(mat)
+        p, n, ix = box(cx, cy, cz, sx, sy, sz)
+        base = len(b['pos'])
+        b['pos'] += p
+        b['nrm'] += n
+        b['idx'] += [base + i for i in ix]
 
 
-def rects_for(ch):
-    if ch == 'D':
-        return [
-            (0, 0, T, H), (0, H - T, W, H), (0, 0, W, T), (W - T, 0, W, H),
-        ]
-    if ch == 'B':
-        mid = H / 2.0
-        return [
-            (0, 0, T, H), (0, H - T, W, H), (0, mid - T / 2, W, mid + T / 2),
-            (0, 0, W, T), (W - T, mid, W, H), (W - T, 0, W, mid),
-        ]
-    if ch == 'R':
-        mid = H * 0.46
-        return [
-            (0, 0, T, H), (0, H - T, W, H), (mid, mid, mid + T, mid + T),
-            (W - T, mid, W, H), (W * 0.58, mid * 0.55, W * 0.58 + T, mid),
-            (W * 0.78, 0, W * 0.78 + T, mid * 0.55), (0.30, mid * 0.55, W * 0.78, mid * 0.55 + T),
-        ]
-    if ch == 'O':
-        return [
-            (T, H - T, W - T, H), (T, 0, W - T, T),
-            (0, T, T, H - T), (W - T, T, W, H - T),
-        ]
-    if ch == 'T':
-        return [
-            (0, H - T, W, H), (W / 2 - T / 2, 0, W / 2 + T / 2, H),
-        ]
-    raise ValueError(ch)
+# ---------------------------------------------------------------------------
+# 1. Headset mesh (rotates around Y)
+# ---------------------------------------------------------------------------
+def build_headset():
+    m = Mesh()
+    # Main headset body: orange shell with a dark front face plate.
+    m.add_box('DBrootOrange', 0.0, 0.0, 0.0, 2.80, 1.45, 0.72)
+    m.add_box('DBrootDark', 0.0, 0.0, 0.385, 2.46, 1.14, 0.05)
+    # Front edge trim (slim orange frame around the dark face).
+    m.add_box('DBrootWhite', 0.0, 0.70, 0.41, 2.50, 0.045, 0.05)
+    m.add_box('DBrootWhite', 0.0, -0.70, 0.41, 2.50, 0.045, 0.05)
+    m.add_box('DBrootWhite', -1.25, 0.0, 0.41, 0.045, 1.40, 0.05)
+    m.add_box('DBrootWhite', 1.25, 0.0, 0.41, 0.045, 1.40, 0.05)
+
+    # Lens rings (pixel rings) on the front face.
+    for lx in (-0.62, 0.62):
+        for i in range(22):
+            a = (i / 22.0) * math.pi * 2.0
+            px = lx + math.cos(a) * 0.36
+            py = math.sin(a) * 0.36
+            m.add_box('DBrootWhite', px, py, 0.43, 0.11, 0.11, 0.08)
+        # Inner lens dot.
+        m.add_box('DBrootOrange', lx, 0.0, 0.44, 0.15, 0.15, 0.08)
+
+    # Nose bridge and bottom tracking sensor.
+    m.add_box('DBrootWhite', 0.0, -0.28, 0.43, 0.10, 0.26, 0.09)
+    m.add_box('DBrootWhite', 0.0, -0.74, 0.25, 0.22, 0.07, 0.30)
+
+    # Top strap: chain of boxes arcing over the top to the back.
+    steps = 12
+    for i in range(steps + 1):
+        t = i / float(steps)
+        a = math.radians(78.0 + t * 138.0)  # top -> back
+        y = -0.10 + 0.98 * math.sin(a)
+        z = -0.18 + 1.08 * math.cos(a)
+        m.add_box('DBrootOrange', 0.0, y, z, 0.26, 0.17, 0.20)
+
+    # Side straps from the left and right edges curling to the back band.
+    for side in (-1.0, 1.0):
+        for i in range(6):
+            t = i / 5.0
+            x = side * (1.42 - 1.10 * t)
+            y = 0.12 - 0.10 * t
+            z = -0.10 - 1.22 * t
+            m.add_box('DBrootOrange', x, y, z, 0.18, 0.16, 0.22)
+    # Back band.
+    for i in range(5):
+        x = -0.40 + i * 0.20
+        m.add_box('DBrootWhite', x, 0.02, -1.35, 0.15, 0.16, 0.18)
+
+    # Tracking orbit dots around the headset.
+    for i in range(18):
+        a = (i / 18.0) * math.pi * 2.0
+        m.add_box('DBrootWhite', math.cos(a) * 1.72, -0.92, math.sin(a) * 1.0,
+                  0.055, 0.055, 0.055)
+    return m
 
 
-def build_group(text, cursor):
-    pos, nrm, idx = [], [], []
-    depth = 0.36
-    for ch in text:
-        for (u0, v0, u1, v1) in rects_for(ch):
-            cx = cursor + (u0 + u1) / 2.0
-            cz = (v0 + v1) / 2.0 - H / 2.0
-            p, nm, ix = box(cx, 0.0, cz, u1 - u0, depth, v1 - v0)
-            base = len(pos)
-            pos += p
-            nrm += nm
-            idx += [base + i for i in ix]
-        cursor += W + GAP
-    return pos, nrm, idx
+# ---------------------------------------------------------------------------
+# 2. Static ASCII "DBroot" text mesh
+# ---------------------------------------------------------------------------
+ASCII_ROWS = [
+    " ____   ____   _ __    ___    ___    _     ",
+    "|  _ \\ | __ ) | '__|  / _ \\  / _ \\ | |_   ",
+    "| | | ||  _ \\ | |    | | | || | | || __|  ",
+    "| |_| || |_) ||_|    | (_) || (_) || |_   ",
+    "|____/ |____/         \\___/  \\___/  \\__|  ",
+]
+
+
+def glyph(ch):
+    """Return boxes as (fx, fy, fw, fh) fractions of the cell size."""
+    if ch == '_':
+        return [(0.0, -0.38, 1.02, 0.13)]
+    if ch == '|':
+        return [(0.0, 0.0, 0.14, 0.82)]
+    if ch == "'":
+        return [(0.10, 0.30, 0.14, 0.26)]
+    if ch == '/':
+        out = []
+        for i in range(6):
+            t = i / 5.0
+            out.append((-0.29 + 0.58 * t, -0.36 + 0.72 * t, 0.18, 0.15))
+        return out
+    if ch == '\\':
+        out = []
+        for i in range(6):
+            t = i / 5.0
+            out.append((0.29 - 0.58 * t, -0.36 + 0.72 * t, 0.18, 0.15))
+        return out
+    if ch == '(' or ch == ')':
+        out = []
+        sign = -1.0 if ch == '(' else 1.0
+        for i in range(7):
+            t = i / 6.0
+            k = 2.0 * t - 1.0
+            fx = sign * (0.30 - 0.56 * k * k)
+            fy = -0.36 + 0.72 * t
+            out.append((fx, fy, 0.17, 0.14))
+        return out
+    return []
+
+
+def build_ascii_text():
+    m = Mesh()
+    cw, ch, depth = 0.15, 0.30, 0.10
+    nrows = len(ASCII_ROWS)
+    ncols = max(len(r) for r in ASCII_ROWS)
+    for r, row in enumerate(ASCII_ROWS):
+        for c, chx in enumerate(row):
+            rects = glyph(chx)
+            if not rects:
+                continue
+            cx = (c - (ncols - 1) / 2.0) * cw
+            cy = ((nrows - 1) / 2.0 - r) * ch
+            mat = 'DBrootOrange' if chx == '_' else 'DBrootWhite'
+            for (fx, fy, fw, fh) in rects:
+                m.add_box(mat, cx + fx * cw, cy + fy * ch, 0.0,
+                          fw * cw, fh * ch, depth)
+    return m
 
 
 def pack_f32(vals):
@@ -91,11 +191,10 @@ def pack_u16(vals):
 
 
 def main(out):
-    groups = [('DB', 'DBrootPurple', [0.62, 0.12, 1.0]), ('ROOT', 'DBrootCyan', [0.05, 0.78, 1.0])]
     binary = bytearray()
     buffer_views = []
     accessors = []
-    primitives = []
+    meshes = []
 
     def add_view(data, target=None):
         while len(binary) % 4:
@@ -108,90 +207,87 @@ def main(out):
         buffer_views.append(bv)
         return len(buffer_views) - 1
 
-    total_chars = sum(len(t) for t, _, _ in groups)
-    total_width = total_chars * W + (total_chars - 1) * GAP
-    cursor = -total_width / 2.0
-    for text, _, _ in groups:
-        pos, nrm, idx = build_group(text, cursor)
-        cursor += len(text) * (W + GAP)
-        flat_pos = [c for p in pos for c in p]
-        flat_nrm = [c for n in nrm for c in n]
-        pv = add_view(pack_f32(flat_pos), 34962)
-        nv = add_view(pack_f32(flat_nrm), 34962)
-        iv = add_view(pack_u16(idx), 34963)
-        xs = [p[0] for p in pos]; ys = [p[1] for p in pos]; zs = [p[2] for p in pos]
-        accessors.append({
-            'bufferView': pv, 'componentType': 5126, 'count': len(pos), 'type': 'VEC3',
-            'min': [min(xs), min(ys), min(zs)], 'max': [max(xs), max(ys), max(zs)],
-        })
-        accessors.append({'bufferView': nv, 'componentType': 5126, 'count': len(nrm), 'type': 'VEC3'})
-        accessors.append({'bufferView': iv, 'componentType': 5123, 'count': len(idx), 'type': 'SCALAR'})
-        primitives.append({
-            'attributes': {'POSITION': len(accessors) - 3, 'NORMAL': len(accessors) - 2},
-            'indices': len(accessors) - 1,
-            'material': len(primitives),
-        })
+    def add_mesh(name, mesh):
+        prims = []
+        for mat_name in sorted(mesh.buckets.keys(), key=lambda n: MAT_INDEX[n]):
+            b = mesh.buckets[mat_name]
+            if not b['idx']:
+                continue
+            pos = b['pos']
+            nrm = b['nrm']
+            idx = b['idx']
+            pv = add_view(pack_f32([c for p in pos for c in p]), 34962)
+            nv = add_view(pack_f32([c for n in nrm for c in n]), 34962)
+            iv = add_view(pack_u16(idx), 34963)
+            xs = [p[0] for p in pos]; ys = [p[1] for p in pos]; zs = [p[2] for p in pos]
+            p_acc = len(accessors)
+            accessors.append({
+                'bufferView': pv, 'componentType': 5126, 'count': len(pos), 'type': 'VEC3',
+                'min': [min(xs), min(ys), min(zs)], 'max': [max(xs), max(ys), max(zs)],
+            })
+            n_acc = len(accessors)
+            accessors.append({'bufferView': nv, 'componentType': 5126, 'count': len(nrm), 'type': 'VEC3'})
+            i_acc = len(accessors)
+            accessors.append({'bufferView': iv, 'componentType': 5123, 'count': len(idx), 'type': 'SCALAR'})
+            prims.append({
+                'attributes': {'POSITION': p_acc, 'NORMAL': n_acc},
+                'indices': i_acc,
+                'material': MAT_INDEX[mat_name],
+            })
+        meshes.append({'name': name, 'primitives': prims})
+        return len(meshes) - 1
 
-    # Animation: same pulse/wobble as the Fexz animation.
-    times = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
-    rots = [
-        (0.7071067811865476, 0.7071067811865476, 0.0, 0.0),
-        (0.7045627, 0.7045627, 0.05992803, 0.05992803),
-        (0.7020217, 0.7020217, 0.08464932, 0.08464932),
-        (0.7045627, 0.7045627, 0.05992803, 0.05992803),
-        (0.7071067811865476, 0.7071067811865476, 0.0, 0.0),
-        (0.7045627, 0.7045627, -0.05992803, -0.05992803),
-        (0.7020217, 0.7020217, -0.08464932, -0.08464932),
-        (0.7045627, 0.7045627, -0.05992803, -0.05992803),
-        (0.7071067811865476, 0.7071067811865476, 0.0, 0.0),
-    ]
-    scales = [
-        (0.94, 0.94, 0.94), (0.9706147, 0.9706147, 0.9706147),
-        (0.9965686, 0.9965686, 0.9965686), (1.0139104, 1.0139104, 1.0139104),
-        (1.02, 1.02, 1.02), (1.0139104, 1.0139104, 1.0139104),
-        (0.9965686, 0.9965686, 0.9965686), (0.9706147, 0.9706147, 0.9706147),
-        (0.94, 0.94, 0.94),
-    ]
+    headset_mesh = add_mesh('DBrootHeadsetMesh', build_headset())
+    ascii_mesh = add_mesh('DBrootAsciiMesh', build_ascii_text())
+
+    # Headset spins one full turn around Y over 2.4 s and loops cleanly.
+    times = [0.0, 0.6, 1.2, 1.8, 2.4]
+    rots = []
+    for i in range(5):
+        half = (i * 90.0) * 0.5 * math.pi / 180.0  # 0, 45, 90, 135, 180 deg
+        rots.append((0.0, math.sin(half), 0.0, math.cos(half)))
     tv = add_view(pack_f32(times))
     rv = add_view(pack_f32([c for r in rots for c in r]))
-    sv = add_view(pack_f32([c for s in scales for c in s]))
     t_acc = len(accessors)
     accessors.append({'bufferView': tv, 'componentType': 5126, 'count': len(times), 'type': 'SCALAR',
                       'min': [min(times)], 'max': [max(times)]})
     r_acc = len(accessors)
     accessors.append({'bufferView': rv, 'componentType': 5126, 'count': len(rots), 'type': 'VEC4'})
-    s_acc = len(accessors)
-    accessors.append({'bufferView': sv, 'componentType': 5126, 'count': len(scales), 'type': 'VEC3'})
 
     gltf = {
-        'asset': {'generator': 'DBroot Boot Animation Generator', 'version': '2.0'},
+        'asset': {'generator': 'DBroot Boot Animation Generator', 'version': '3.0'},
         'scene': 0,
-        'scenes': [{'name': 'DBrootScene', 'nodes': [0]}],
-        'nodes': [{
-            'mesh': 0, 'name': 'DBrootLogo',
-            'rotation': [0.7071067811865476, 0.0, 0.0, 0.7071067811865476],
-            'translation': [0.0, 0.0, -13.0], 'scale': [1.0, 1.0, 1.0],
-        }],
+        'scenes': [{'name': 'DBrootScene', 'nodes': [0, 1]}],
+        'nodes': [
+            {
+                'mesh': headset_mesh, 'name': 'DBrootHeadset',
+                'rotation': [0.0, 0.0, 0.0, 1.0],
+                'translation': [0.0, 0.72, -13.0], 'scale': [1.0, 1.0, 1.0],
+            },
+            {
+                'mesh': ascii_mesh, 'name': 'DBrootAsciiText',
+                'rotation': [0.0, 0.0, 0.0, 1.0],
+                'translation': [0.0, -1.18, -13.0], 'scale': [1.0, 1.0, 1.0],
+            },
+        ],
         'animations': [{
-            'name': 'DBrootPulse',
+            'name': 'DBrootHeadsetSpin',
             'channels': [
                 {'sampler': 0, 'target': {'node': 0, 'path': 'rotation'}},
-                {'sampler': 1, 'target': {'node': 0, 'path': 'scale'}},
             ],
             'samplers': [
                 {'input': t_acc, 'output': r_acc, 'interpolation': 'LINEAR'},
-                {'input': t_acc, 'output': s_acc, 'interpolation': 'LINEAR'},
             ],
         }],
         'materials': [{
             'name': name, 'doubleSided': True,
-            'emissiveFactor': color,
+            'emissiveFactor': emissive,
             'pbrMetallicRoughness': {
                 'baseColorFactor': [color[0], color[1], color[2], 1.0],
-                'metallicFactor': 0.1, 'roughnessFactor': 0.35,
+                'metallicFactor': 0.1, 'roughnessFactor': 0.4,
             },
-        } for _, name, color in groups],
-        'meshes': [{'name': 'DBrootText', 'primitives': primitives}],
+        } for name, color, emissive in MATERIALS],
+        'meshes': meshes,
         'accessors': accessors,
         'bufferViews': buffer_views,
         'buffers': [{'byteLength': len(binary)}],
@@ -210,7 +306,8 @@ def main(out):
         f.write(json_chunk)
         f.write(struct.pack('<I4s', len(bin_chunk), b'BIN\x00'))
         f.write(bin_chunk)
-    print(f'wrote {out}: {total} bytes, {len(accessors)} accessors')
+    print(f'wrote {out}: {total} bytes, {len(accessors)} accessors, '
+          f'{sum(len(m["primitives"]) for m in meshes)} primitives')
 
 
 if __name__ == '__main__':

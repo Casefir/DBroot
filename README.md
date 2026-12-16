@@ -21,7 +21,7 @@ Modded Singularity builds for Meta Quest 3 and Quest 3S, plus an injectable DBro
 
 - Based on Singularity-Fexz, rebuilt from the decompiled tree, zipaligned, and signed.
 - App label changed from "DBroot by casefir" to **DBroot** (manifest label and in-app header).
-- New **DBroot boot animation**: `assets/bootanimation/dbroot.glb` replaces `fexz.glb`. It has purple "DB" and cyan "ROOT" 3D text with the same pulse animation as the Fexz animation. The boot animation option/preference is `DBROOT` and is the default. The fallback boot asset is `bootanimation/dbroot.glb`.
+- New **DBroot boot animation**: `assets/bootanimation/dbroot.glb` replaces `fexz.glb`. It shows a rotating 3D VR headset (orange body, white lens rings and straps, dark front face, matching the site's ASCII headset) above static ASCII-art "DBroot" text in off-white and orange. The boot animation option/preference is `DBROOT` and is the default. The fallback boot asset is `bootanimation/dbroot.glb`.
 - **Quest 3S routing fixed:** in the Fexz APK, `4183210024500610` was never sent to `cve52910_v210` because the `>= 4183210022500610` branch returned first. In `Fexzploit.apk`, `4183210024500610` is checked first and maps to `cve52910_v210`; other `418321...` builds map to `lantern_v210`.
 - **Signature check updated:** the expected certificate SHA-256 is now `9041217c1ecde5f2e9d4b76302627c4514dc4c853bedf8f269902280a53fb43c` (`CN=DBroot, OU=Fexzploit, O=DBroot, C=US`), matching this build's signing key.
 - The Fexz card ("Newer Exploits made by Fexz") is kept.

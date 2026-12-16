@@ -3,285 +3,253 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DBroot / Fexzploit</title>
+<title>DBroot // Fexzploit</title>
 <style>
   :root {
-    --bg: #0b0a12;
-    --panel: #151321;
-    --text: #ece9ff;
-    --muted: #a9a3c9;
+    --bg: #05070c;
+    --panel: #080e17;
+    --line: #1e3a52;
+    --text: #d7f7ff;
+    --muted: #7f99ad;
     --purple: #9b6dff;
     --cyan: #45e6ff;
+    --amber: #ffb84a;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(circle at 20% 0%, #241a45 0%, var(--bg) 55%);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+    background:
+      repeating-linear-gradient(0deg, rgba(69,230,255,0.035) 0 1px, transparent 1px 4px),
+      radial-gradient(circle at 50% 0%, #0d1b2e 0%, var(--bg) 60%);
     color: var(--text);
     min-height: 100vh;
     overflow-x: hidden;
-    position: relative;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
-  #bg-canvas {
+  #trail-canvas {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 0;
+    z-index: 9998;
     pointer-events: none;
+    image-rendering: pixelated;
   }
-  .glow-orb {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.35;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .orb-1 { width: 320px; height: 320px; background: var(--purple); top: -100px; left: -80px; animation: drift1 14s ease-in-out infinite alternate; }
-  .orb-2 { width: 280px; height: 280px; background: var(--cyan); bottom: -100px; right: -70px; animation: drift2 18s ease-in-out infinite alternate; }
-  header, main, footer { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 24px; }
-  .hero { padding-top: 64px; text-align: center; }
-  h1 {
-    font-size: clamp(2.4rem, 6vw, 4.2rem);
-    margin: 0;
-    letter-spacing: 0.08em;
-    animation: titleIn 0.9s ease-out both;
-  }
-  h1 span {
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 18px 90px; position: relative; z-index: 1; }
+  .hero { padding: 34px 0 10px; text-align: center; }
+  pre.logo {
     display: inline-block;
-    animation: letterFloat 3s ease-in-out infinite;
-    text-shadow: 0 0 24px currentColor;
+    margin: 0 auto 14px;
+    font-size: clamp(0.48rem, 2.1vw, 1.05rem);
+    line-height: 1.05;
+    font-weight: 700;
+    text-align: left;
+    background: linear-gradient(90deg, var(--purple), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 26px rgba(155, 109, 255, 0.25);
+    animation: flicker 5s steps(1) infinite;
   }
-  h1 span.purple { color: var(--purple); }
-  h1 span.cyan { color: var(--cyan); animation-delay: 0.35s; }
   .tagline {
     color: var(--muted);
-    margin: 14px auto 28px;
-    max-width: 620px;
-    line-height: 1.5;
-    animation: fadeUp 0.9s ease-out 0.25s both;
+    max-width: 720px;
+    margin: 10px auto 22px;
+    font-size: clamp(0.72rem, 1.8vw, 0.92rem);
+    line-height: 1.6;
   }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    border: 1px solid #3c3166;
-    border-radius: 999px;
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin-bottom: 18px;
-    animation: fadeUp 0.8s ease-out both;
-  }
-  .badge .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--cyan);
-    box-shadow: 0 0 12px var(--cyan);
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-  .buttons {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    flex-wrap: wrap;
-    animation: fadeUp 0.9s ease-out 0.4s both;
-  }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   a.button {
-    position: relative;
     display: inline-block;
-    padding: 12px 20px;
-    border-radius: 10px;
+    padding: 11px 16px;
+    border: 2px solid var(--cyan);
+    background: transparent;
+    color: var(--cyan);
     text-decoration: none;
-    font-weight: 600;
-    color: #0b0a12;
-    background: linear-gradient(135deg, var(--purple), var(--cyan), var(--purple));
-    background-size: 220% 220%;
-    animation: gradientShift 5s ease infinite;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+  a.button:hover, a.button:focus-visible {
+    background: var(--cyan);
+    color: #05070c;
+    box-shadow: 0 0 0 3px #05070c, 0 0 0 5px var(--cyan);
+    outline: none;
+    transform: translate(-2px, -2px);
+  }
+  a.button.primary { border-color: var(--purple); color: var(--purple); }
+  a.button.primary:hover, a.button.primary:focus-visible {
+    background: var(--purple);
+    color: #05070c;
+    box-shadow: 0 0 0 3px #05070c, 0 0 0 5px var(--purple);
+  }
+  a.button.stripes { border-color: var(--amber); color: var(--amber); }
+  a.button.stripes:hover, a.button.stripes:focus-visible {
+    background: var(--amber);
+    color: #05070c;
+    box-shadow: 0 0 0 3px #05070c, 0 0 0 5px var(--amber);
+  }
+  .vr-box {
+    margin: 26px auto 8px;
+    border: 1px solid var(--line);
+    background: rgba(5, 10, 18, 0.82);
+    padding: 14px 10px 8px;
+    position: relative;
     overflow: hidden;
+    box-shadow: inset 0 0 60px rgba(69, 230, 255, 0.05);
   }
-  a.button::after {
-    content: "";
+  .vr-box::before {
+    content: "+ VR FEED";
     position: absolute;
-    inset: 0;
-    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
-    transform: translateX(-120%);
-    animation: shine 3.5s ease-in-out infinite;
+    top: 6px;
+    left: 10px;
+    font-size: 0.62rem;
+    color: var(--cyan);
+    opacity: 0.75;
   }
-  a.button:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 10px 28px rgba(155,109,255,0.38); }
-  a.button.secondary {
-    color: var(--text);
-    background: #1a1729;
-    border: 1px solid #4b3f7a;
-    animation: none;
+  .vr-box::after {
+    content: "REC [*]";
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    font-size: 0.62rem;
+    color: var(--purple);
+    opacity: 0.85;
+    animation: blink 1.6s steps(1) infinite;
   }
-  a.button.secondary::after { display: none; }
-  a.button.secondary:hover { border-color: var(--cyan); box-shadow: 0 10px 24px rgba(69,230,255,0.2); }
-  a.button.stripes {
-    color: var(--text);
-    background: linear-gradient(135deg, #ff4fa3, #9b6dff, #45e6ff);
-    background-size: 220% 220%;
-    animation: gradientShift 5s ease infinite;
-  }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 36px; }
-  .card {
-    background: rgba(21, 19, 33, 0.86);
-    border: 1px solid #2b2544;
-    border-radius: 14px;
-    padding: 20px;
-    backdrop-filter: blur(6px);
-    opacity: 1;
-    transform: translateY(0);
-    transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  }
-  .js-reveal .card { opacity: 0; transform: translateY(22px); }
-  .card.visible { opacity: 1; transform: translateY(0); }
-  .card:hover {
-    border-color: #5b4a9e;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 0 24px rgba(155, 109, 255, 0.12);
-    transform: translateY(-4px);
-  }
-  .card h2 { margin-top: 0; font-size: 1.1rem; color: #fff; }
-  .card p, .card li { color: var(--muted); line-height: 1.5; }
-  .card a { color: var(--cyan); transition: color 0.2s ease, text-shadow 0.2s ease; }
-  .card a:hover { color: #b9f6ff; text-shadow: 0 0 10px rgba(69,230,255,0.5); }
-  .dl { list-style: none; padding: 0; margin: 12px 0 0; }
-  .dl li { margin: 8px 0; }
-  .dl a { font-weight: 600; }
-  code {
-    background: #0e0c17;
-    border: 1px solid #2b2544;
-    border-radius: 6px;
-    padding: 2px 6px;
-    font-size: 0.9em;
-  }
-  .warn {
-    border-color: #6b4a1f;
-    background: rgba(29, 22, 12, 0.9);
-  }
-  .warn:hover { border-color: #b07a2e; }
-  footer {
-    color: var(--muted);
-    font-size: 0.9rem;
+  #vr-ascii {
+    margin: 18px 0 6px;
+    font-family: inherit;
+    font-size: clamp(0.42rem, 1.25vw, 0.82rem);
+    line-height: 1.02;
     text-align: center;
-    padding-bottom: 40px;
+    white-space: pre;
+    overflow: hidden;
+    color: var(--cyan);
+    text-shadow: 0 0 8px rgba(69, 230, 255, 0.4);
+    min-height: 22em;
   }
-  footer a { color: var(--cyan); }
+  .caption {
+    margin: 4px 0 4px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 26px; }
+  .box {
+    border: 1px solid var(--line);
+    background: rgba(8, 14, 23, 0.9);
+    padding: 16px 16px 18px;
+    position: relative;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  .box::before, .box::after {
+    color: var(--line);
+    position: absolute;
+    font-size: 0.8rem;
+    line-height: 1;
+  }
+  .box::before { content: "+"; top: -7px; left: -3px; }
+  .box::after { content: "+"; bottom: -2px; right: -3px; }
+  .box:hover {
+    border-color: var(--cyan);
+    background: rgba(8, 18, 30, 0.95);
+    box-shadow: 0 0 0 1px rgba(69,230,255,0.25), 0 0 22px rgba(69,230,255,0.12);
+  }
+  .box h2 {
+    margin: 0 0 12px;
+    font-size: 0.9rem;
+    color: var(--cyan);
+    letter-spacing: 0.08em;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .box.warn h2 { color: var(--amber); }
+  .box.warn { border-color: #5a4420; }
+  .box.warn:hover { border-color: var(--amber); box-shadow: 0 0 22px rgba(255,184,74,0.14); }
+  .box p, .box li { color: var(--muted); line-height: 1.65; font-size: 0.76rem; }
+  .box p { margin: 0 0 10px; }
+  .box strong { color: var(--text); }
+  .box a { color: var(--cyan); text-decoration: none; border-bottom: 1px dotted var(--line); }
+  .box a:hover { color: #fff; border-bottom-color: var(--cyan); }
+  ul.dl { list-style: none; padding: 0; margin: 8px 0 0; }
+  ul.dl li { margin: 8px 0; }
+  ul.dl li::before { content: "> "; color: var(--purple); }
+  ul.plain { padding-left: 18px; margin: 8px 0 0; }
+  code {
+    background: #04080e;
+    border: 1px solid var(--line);
+    padding: 1px 5px;
+    color: var(--text);
+    font-size: 0.72rem;
+    word-break: break-all;
+  }
+  footer {
+    margin-top: 30px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.68rem;
+    line-height: 1.8;
+  }
+  footer a { color: var(--cyan); text-decoration: none; }
+  footer a:hover { color: #fff; }
 
-  /* Custom cursor */
+  /* Pixel cursor + trail */
   @media (hover: hover) and (pointer: fine) {
-    body.has-custom-cursor, body.has-custom-cursor * { cursor: none; }
-    .cursor-dot, .cursor-ring {
-      position: fixed;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-      z-index: 9999;
-      border-radius: 50%;
-      will-change: transform;
-    }
-    .cursor-dot {
-      width: 8px;
-      height: 8px;
-      margin: -4px 0 0 -4px;
-      background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan);
-    }
-    .cursor-ring {
-      width: 34px;
-      height: 34px;
-      margin: -17px 0 0 -17px;
-      border: 1.5px solid rgba(155, 109, 255, 0.85);
-      box-shadow: 0 0 14px rgba(155, 109, 255, 0.45);
-      transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease, border-color 0.2s ease;
-    }
-    .cursor-ring.active {
-      width: 52px;
-      height: 52px;
-      margin: -26px 0 0 -26px;
-      border-color: var(--cyan);
-      box-shadow: 0 0 20px rgba(69, 230, 255, 0.55);
-    }
+    body.has-custom-cursor, body.has-custom-cursor * { cursor: none !important; }
   }
+  .cursor-pixel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 4px;
+    background: transparent;
+    pointer-events: none;
+    z-index: 10001;
+    display: none;
+    will-change: transform;
+    image-rendering: pixelated;
+  }
+  body.has-custom-cursor .cursor-pixel { display: block; }
 
   /* Music toggle */
   .music-toggle {
     position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 10000;
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 10px 14px;
-    border-radius: 999px;
-    border: 1px solid #4b3f7a;
-    background: rgba(21, 19, 33, 0.92);
-    color: var(--text);
+    right: 16px;
+    bottom: 16px;
+    z-index: 10002;
+    padding: 9px 12px;
+    border: 2px solid var(--purple);
+    border-radius: 0;
+    background: rgba(5, 7, 12, 0.94);
+    color: var(--purple);
     font: inherit;
-    font-size: 0.85rem;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    max-width: min(80vw, 420px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .music-toggle:hover {
-    border-color: var(--cyan);
-    box-shadow: 0 8px 26px rgba(69,230,255,0.22);
-    transform: translateY(-2px);
-  }
-  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
-  .eq i {
-    display: block;
-    width: 3px;
-    height: 4px;
-    background: var(--cyan);
-    border-radius: 1px;
-  }
-  .music-toggle.playing .eq i { animation: eqBounce 0.9s ease-in-out infinite; }
-  .music-toggle.playing .eq i:nth-child(2) { animation-delay: 0.15s; }
-  .music-toggle.playing .eq i:nth-child(3) { animation-delay: 0.3s; }
-  .music-toggle.playing .eq i:nth-child(4) { animation-delay: 0.45s; }
+  .music-toggle:hover { background: var(--purple); color: #05070c; }
+  .music-toggle.playing { border-color: var(--cyan); color: var(--cyan); animation: blink 1.2s steps(1) infinite; }
+  .music-toggle.playing:hover { background: var(--cyan); color: #05070c; animation: none; }
 
-  @keyframes eqBounce {
-    0%, 100% { height: 4px; }
-    50% { height: 14px; background: var(--purple); }
+  @keyframes blink {
+    0%, 60% { opacity: 1; }
+    61%, 100% { opacity: 0.45; }
   }
-  @keyframes titleIn {
-    from { opacity: 0; transform: translateY(-18px) scale(0.96); filter: blur(6px); }
-    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-  }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes letterFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.75); }
-  }
-  @keyframes gradientShift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-  }
-  @keyframes shine {
-    0%, 60% { transform: translateX(-120%); }
-    100% { transform: translateX(120%); }
-  }
-  @keyframes drift1 {
-    from { transform: translate(0, 0) scale(1); }
-    to { transform: translate(80px, 60px) scale(1.15); }
-  }
-  @keyframes drift2 {
-    from { transform: translate(0, 0) scale(1); }
-    to { transform: translate(-70px, -50px) scale(1.1); }
+  @keyframes flicker {
+    0%, 91%, 94%, 100% { opacity: 1; }
+    92%, 93% { opacity: 0.72; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -289,161 +257,395 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.001s !important;
     }
-    .card { opacity: 1; transform: none; }
   }
 </style>
 </head>
 <body>
-<canvas id="bg-canvas" aria-hidden="true"></canvas>
-<div class="glow-orb orb-1" aria-hidden="true"></div>
-<div class="glow-orb orb-2" aria-hidden="true"></div>
-<div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
-<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+<canvas id="trail-canvas" aria-hidden="true"></canvas>
+<div class="cursor-pixel" id="cursor-dot" aria-hidden="true"></div>
 
-<header class="hero">
-  <div class="badge"><span class="dot"></span> DBroot · Quest builds · mod menu</div>
-  <h1><span class="purple">DB</span><span class="cyan">root</span></h1>
-  <p class="tagline">Modded Singularity builds for Meta Quest 3 and Quest 3S, a DBroot boot animation, and an injectable DBroot Mod Menu for Gorilla Tag fan games.</p>
-  <div class="buttons">
-    <a class="button" href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">Download (Releases)</a>
-    <a class="button secondary" href="https://stripes.lol/fexz" target="_blank" rel="noopener">stripes.lol/fexz</a>
-    <a class="button secondary" href="https://github.com/casefir/dbroot">View source on GitHub</a>
-  </div>
-</header>
+<div class="wrap">
+  <header class="hero">
+    <pre class="logo" aria-label="DBroot"> ____   ____   _ __    ___    ___    _     
+|  _ \ | __ ) | '__|  / _ \  / _ \ | |_   
+| | | ||  _ \ | |    | | | || | | || __|  
+| |_| || |_) ||_|    | (_) || (_) || |_   
+|____/ |____/         \___/  \___/  \__|  </pre>
+    <p class="tagline">&gt; MODDED SINGULARITY BUILDS FOR META QUEST 3 / 3S // DBroot BOOT ANIMATION // INJECTABLE MOD MENU FOR GORILLA TAG FAN GAMES_</p>
+    <nav class="buttons">
+      <a class="button primary" href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">[ DOWNLOAD // RELEASES ]</a>
+      <a class="button" href="https://github.com/casefir/dbroot" target="_blank" rel="noopener">[ OPEN SOURCE ]</a>
+      <a class="button stripes" href="https://stripes.lol/fexz" target="_blank" rel="noopener">[ stripes.lol/fexz ]</a>
+    </nav>
+  </header>
 
-<main>
-  <section class="grid">
-    <div class="card">
-      <h2>Fexzploit (DBroot)</h2>
-      <p>Based on Singularity-Fexz, with the app renamed to <strong>DBroot</strong> and a new DBroot boot animation.</p>
-      <p>Package: <code>casefir.db.root</code><br>Version: 67<br>Target: Quest 3S build <code>4183210024500610</code></p>
-      <ul class="dl">
-        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">Fexzploit.apk</a></li>
-        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">DBroot Mod Menu</a></li>
-        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">All releases</a></li>
-      </ul>
-    </div>
-
-    <div class="card">
-      <h2>DBroot Mod Menu</h2>
-      <p>Injects a native mod menu into arm64 Unity IL2CPP Gorilla Tag fan games. Needs root (<code>su</code>).</p>
-      <p>Mods: Speed Boost, Low Gravity, Freeze Time, FPS Unlock, Tag All (best effort).</p>
-      <ul class="dl">
-        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">DBrootModMenu.apk</a></li>
-        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">All downloads on Releases</a></li>
-      </ul>
-    </div>
-
-    <div class="card">
-      <h2>Root support and limits</h2>
-      <ul>
-        <li>Quest 3: <code>53145330026600520</code>, <code>53145330033300520</code></li>
-        <li>Quest 3S: <code>4183210006000610</code> through <code>4183210021300610</code></li>
-        <li><code>4183210024500610</code> is patched for Lantern and only gets the experimental CVE-2026-52910 crash-only trigger.</li>
-        <li>Newer builds are not rootable.</li>
-      </ul>
-    </div>
-
-    <div class="card">
-      <h2>Source and docs</h2>
-      <ul class="dl">
-        <li><a href="README.md">README.md</a></li>
-        <li><a href="https://github.com/casefir/dbroot/tree/main/modmenu">modmenu/</a></li>
-        <li><a href="https://github.com/casefir/dbroot/tree/main/tools">tools/</a></li>
-        <li><a href="https://github.com/casefir/dbroot/tree/main/exploit">exploit/</a></li>
-        <li><a href="https://stripes.lol/fexz" target="_blank" rel="noopener">stripes.lol/fexz</a></li>
-      </ul>
-    </div>
-
-    <div class="card warn">
-      <h2>Not tested on hardware</h2>
-      <p>No Quest headset or Gorilla Tag fan game was available for testing. Rooting, the crash trigger, the boot animation, mod menu injection, and in-game mods are not verified on a device. The crash trigger can panic and reboot the headset.</p>
-    </div>
+  <section class="vr-box" aria-label="ASCII VR headset animation">
+    <pre id="vr-ascii" aria-hidden="true"></pre>
+    <p class="caption">ASCII VR HEADSET // ROTATING FEED // DBroot</p>
   </section>
-</main>
 
-<footer>
-  DBroot / Fexzploit by casefir · <a href="https://stripes.lol/fexz" target="_blank" rel="noopener">stripes.lol/fexz</a> · <a href="https://github.com/casefir/dbroot">github.com/casefir/dbroot</a>
-</footer>
+  <main class="grid">
+    <section class="box">
+      <h2>[ FEXZPLOIT // DBroot ]</h2>
+      <p>BASED ON SINGULARITY-FEXZ. APP RENAMED TO <strong>DBroot</strong> WITH A NEW DBroot BOOT ANIMATION.</p>
+      <p>PACKAGE: <code>casefir.db.root</code><br>VERSION: 67<br>TARGET: QUEST 3S BUILD <code>4183210024500610</code></p>
+      <ul class="dl">
+        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">FEXZPLOIT.APK</a></li>
+        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">DBroot MOD MENU.APK</a></li>
+        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">ALL RELEASES</a></li>
+      </ul>
+    </section>
 
-<button class="music-toggle" id="music-toggle" type="button" aria-label="Toggle background music" aria-pressed="false">
-  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-  <span id="music-label">Music: OFF</span>
-</button>
+    <section class="box">
+      <h2>[ DBroot MOD MENU ]</h2>
+      <p>INJECTS A NATIVE MOD MENU INTO ARM64 UNITY IL2CPP GORILLA TAG FAN GAMES. NEEDS ROOT (<code>su</code>).</p>
+      <p>MODS: SPEED BOOST, LOW GRAVITY, FREEZE TIME, FPS UNLOCK, TAG ALL (BEST EFFORT), LONG ARMS, CAMERA MOD (IMPORTABLE FILE).</p>
+      <ul class="dl">
+        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">DBrootModMenu.APK</a></li>
+        <li><a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">ALL DOWNLOADS ON RELEASES</a></li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h2>[ ROOT SUPPORT // LIMITS ]</h2>
+      <ul class="plain">
+        <li>QUEST 3: <code>53145330026600520</code>, <code>53145330033300520</code></li>
+        <li>QUEST 3S: <code>4183210006000610</code> TO <code>4183210021300610</code></li>
+        <li><code>4183210024500610</code> IS PATCHED FOR LANTERN AND ONLY GETS THE EXPERIMENTAL CVE-2026-52910 CRASH-ONLY TRIGGER.</li>
+        <li>NEWER BUILDS ARE NOT ROOTABLE.</li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h2>[ OPEN SOURCE ]</h2>
+      <p>ALL SOURCE CODE IS PUBLIC ON GITHUB. BUILD FILES, TOOLS AND MOD MENU CODE.</p>
+      <ul class="dl">
+        <li><a href="https://github.com/casefir/dbroot" target="_blank" rel="noopener">GITHUB.COM/Casefir/DBroot</a></li>
+        <li><a href="https://github.com/casefir/dbroot/blob/main/README.md" target="_blank" rel="noopener">README.MD</a></li>
+        <li><a href="DBroot-sources.zip">DBroot-SOURCES.ZIP</a></li>
+        <li><a href="https://github.com/casefir/dbroot/tree/main/modmenu" target="_blank" rel="noopener">modmenu/</a></li>
+        <li><a href="https://github.com/casefir/dbroot/tree/main/tools" target="_blank" rel="noopener">tools/</a></li>
+        <li><a href="https://github.com/casefir/dbroot/tree/main/exploit" target="_blank" rel="noopener">exploit/</a></li>
+        <li><a href="https://github.com/casefir/dbroot/blob/main/modmenu/camera-mod-example.txt" target="_blank" rel="noopener">CAMERA-MOD-EXAMPLE.TXT</a></li>
+        <li><a href="https://stripes.lol/fexz" target="_blank" rel="noopener">stripes.lol/FEXZ</a></li>
+      </ul>
+    </section>
+
+    <section class="box warn">
+      <h2>[ WARNING // NOT TESTED ON HARDWARE ]</h2>
+      <p>NO QUEST HEADSET OR GORILLA TAG FAN GAME WAS AVAILABLE FOR TESTING. ROOTING, THE CRASH TRIGGER, THE BOOT ANIMATION, MOD MENU INJECTION, AND IN-GAME MODS ARE NOT VERIFIED ON A DEVICE. THE CRASH TRIGGER CAN PANIC AND REBOOT THE HEADSET.</p>
+    </section>
+  </main>
+
+  <footer>
+    DBroot / FEXZPLOIT BY CASEFIR<br>
+    <a href="https://stripes.lol/fexz" target="_blank" rel="noopener">stripes.lol/FEXZ</a> // <a href="https://github.com/casefir/dbroot" target="_blank" rel="noopener">GITHUB.COM/Casefir/DBroot</a><br>
+    -- END OF TRANSMISSION --
+  </footer>
+</div>
+
+<button class="music-toggle" id="music-toggle" type="button" aria-label="Toggle background music" aria-pressed="false">[ MUSIC: OFF ]</button>
 <audio id="bg-music" preload="none"></audio>
 
 <script>
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Reveal cards as they scroll into view.
-  var cards = document.querySelectorAll('.card');
-  if ('IntersectionObserver' in window && !reduce) {
-    document.body.classList.add('js-reveal');
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-    cards.forEach(function (card) { observer.observe(card); });
-  } else {
-    cards.forEach(function (card) { card.classList.add('visible'); });
-  }
-
-  // Custom cursor follower.
+  /* ---------- Pixel cursor + pixel trail ---------- */
   var dot = document.getElementById('cursor-dot');
-  var ring = document.getElementById('cursor-ring');
+  var trailCanvas = document.getElementById('trail-canvas');
   var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (dot && ring && finePointer) {
+  var snappedX = Math.floor(window.innerWidth / 2 / 4) * 4;
+  var snappedY = Math.floor(window.innerHeight / 2 / 4) * 4;
+
+  if (dot && finePointer) {
+    var CELL = 4;
+    var arrow = [
+      "X       ",
+      "XX      ",
+      "XXX     ",
+      "XXXX    ",
+      "XXXXX   ",
+      "XXXXXX  ",
+      "XXXXXXX ",
+      "XXXX    ",
+      "XX XX   ",
+      "X  XX   ",
+      "    XX  ",
+      "    XXX "
+    ];
+    var shadows = [];
+    var cellIndex = 0;
+    for (var r = 0; r < arrow.length; r++) {
+      for (var c = 0; c < arrow[r].length; c++) {
+        if (arrow[r][c] === 'X') {
+          var shade = (cellIndex % 3 === 0) ? '#9b6dff' : '#45e6ff';
+          shadows.push((c * CELL) + 'px ' + (r * CELL) + 'px 0 0 ' + shade);
+          cellIndex++;
+        }
+      }
+    }
+    dot.style.boxShadow = shadows.join(',');
     document.body.classList.add('has-custom-cursor');
-    var mx = window.innerWidth / 2, my = window.innerHeight / 2;
-    var rx = mx, ry = my;
-    window.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
-      mx = e.clientX;
-      my = e.clientY;
-      dot.style.transform = 'translate3d(' + mx + 'px, ' + my + 'px, 0)';
-      var hit = e.target && e.target.closest ? e.target.closest('a, button, .card') : null;
-      ring.classList.toggle('active', !!hit);
-    }, { passive: true });
-    (function follow() {
-      rx += (mx - rx) * 0.18;
-      ry += (my - ry) * 0.18;
-      ring.style.transform = 'translate3d(' + rx + 'px, ' + ry + 'px, 0)';
-      requestAnimationFrame(follow);
-    })();
+    dot.style.transform = 'translate3d(' + snappedX + 'px, ' + snappedY + 'px, 0)';
   }
 
-  // Background music playlist. Browsers need a click before sound can start.
+  var tctx = trailCanvas ? trailCanvas.getContext('2d') : null;
+  var tw = 0, th = 0;
+  var parts = [];
+  var lastX = null, lastY = null;
+
+  function sizeTrail() {
+    if (!trailCanvas || !tctx) return;
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    tw = window.innerWidth;
+    th = window.innerHeight;
+    trailCanvas.width = Math.floor(tw * ratio);
+    trailCanvas.height = Math.floor(th * ratio);
+    trailCanvas.style.width = tw + 'px';
+    trailCanvas.style.height = th + 'px';
+    tctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    tctx.imageSmoothingEnabled = false;
+  }
+
+  function snap(v) { return Math.floor(v / 4) * 4; }
+
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    var px = snap(e.clientX);
+    var py = snap(e.clientY);
+    snappedX = px;
+    snappedY = py;
+    if (dot && finePointer) {
+      dot.style.transform = 'translate3d(' + px + 'px, ' + py + 'px, 0)';
+    }
+    if (!tctx) return;
+    if (lastX === null || Math.abs(e.clientX - lastX) >= 3 || Math.abs(e.clientY - lastY) >= 3) {
+      parts.push({ x: px, y: py, life: 1, purple: (parts.length % 3 === 0) });
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (parts.length > 160) parts.shift();
+    }
+  }, { passive: true });
+
+  function drawTrail() {
+    if (!tctx) return;
+    tctx.clearRect(0, 0, tw, th);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.life -= 0.03;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      var size = p.life > 0.7 ? 8 : 4;
+      var a = Math.max(0, Math.min(1, p.life)) * 0.8;
+      tctx.fillStyle = p.purple ? 'rgba(155,109,255,' + a + ')' : 'rgba(69,230,255,' + a + ')';
+      tctx.fillRect(p.x, p.y, size, size);
+    }
+    requestAnimationFrame(drawTrail);
+  }
+
+  window.addEventListener('resize', sizeTrail);
+  sizeTrail();
+  if (tctx) drawTrail();
+
+  /* ---------- ASCII VR headset animation ---------- */
+  var vrPre = document.getElementById('vr-ascii');
+  if (vrPre) {
+    var COLS = 68;
+    var ROWS = 22;
+    var edges = [];
+    function addEdge(a, b) { edges.push([a, b]); }
+
+    var hw = 0.62, hh = 0.34, hd = 0.36;
+    var verts = [
+      [-hw, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [-hw, hh, hd],
+      [-hw, -hh, -hd], [hw, -hh, -hd], [hw, hh, -hd], [-hw, hh, -hd]
+    ];
+    var boxEdges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    boxEdges.forEach(function (pair) { addEdge(verts[pair[0]], verts[pair[1]]); });
+
+    // Lens rings on the front face.
+    [-0.29, 0.29].forEach(function (lx) {
+      var prev = null;
+      for (var i = 0; i <= 20; i++) {
+        var a = (i / 20) * Math.PI * 2;
+        var p = [lx + Math.cos(a) * 0.155, 0.01 + Math.sin(a) * 0.165, hd + 0.02];
+        if (prev) addEdge(prev, p);
+        prev = p;
+      }
+    });
+    // Nose bridge.
+    addEdge([0, 0.12, hd + 0.02], [0, -0.07, hd + 0.02]);
+    // Top strap and back band.
+    addEdge([-0.42, hh, -0.1], [-0.4, 0.46, -0.62]);
+    addEdge([0.42, hh, -0.1], [0.4, 0.46, -0.62]);
+    addEdge([-0.4, 0.46, -0.62], [0.4, 0.46, -0.62]);
+    addEdge([-hw, 0.08, -hd * 0.55], [-0.4, 0.28, -0.62]);
+    addEdge([hw, 0.08, -hd * 0.55], [0.4, 0.28, -0.62]);
+    // Side strap lower back loop.
+    addEdge([-0.4, 0.28, -0.62], [-0.28, -0.05, -0.72]);
+    addEdge([0.4, 0.28, -0.62], [0.28, -0.05, -0.72]);
+    addEdge([-0.28, -0.05, -0.72], [0.28, -0.05, -0.72]);
+
+    var chars = new Array(COLS * ROWS);
+    var depth = new Array(COLS * ROWS);
+
+    function project(p, ay, ax) {
+      var x = p[0], y = p[1], z = p[2];
+      var cy = Math.cos(ay), sy = Math.sin(ay);
+      var x1 = x * cy + z * sy;
+      var z1 = -x * sy + z * cy;
+      var cx = Math.cos(ax), sx = Math.sin(ax);
+      var y1 = y * cx - z1 * sx;
+      var z2 = y * sx + z1 * cx;
+      var f = 3.6;
+      var s = f / (f - z2);
+      return {
+        x: COLS / 2 + x1 * s * 23,
+        y: ROWS / 2 - y1 * s * 12,
+        z: z2
+      };
+    }
+
+    function depthChar(z) {
+      if (z > 0.32) return '@';
+      if (z > 0.08) return '#';
+      if (z > -0.18) return '+';
+      return '.';
+    }
+
+    function plot(c, r, ch, z) {
+      c = Math.round(c);
+      r = Math.round(r);
+      if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
+      var idx = r * COLS + c;
+      if (z > depth[idx]) {
+        depth[idx] = z;
+        chars[idx] = ch;
+      }
+    }
+
+    function drawLine(a, b, ay, ax, chOverride) {
+      var p1 = project(a, ay, ax);
+      var p2 = project(b, ay, ax);
+      var steps = Math.max(Math.abs(p2.x - p1.x), Math.abs(p2.y - p1.y));
+      steps = Math.max(1, Math.ceil(steps));
+      for (var i = 0; i <= steps; i++) {
+        var t = i / steps;
+        var x = p1.x + (p2.x - p1.x) * t;
+        var y = p1.y + (p2.y - p1.y) * t;
+        var z = p1.z + (p2.z - p1.z) * t;
+        plot(x, y, chOverride || depthChar(z), z);
+      }
+    }
+
+    function renderFrame(time) {
+      var i;
+      for (i = 0; i < chars.length; i++) {
+        chars[i] = ' ';
+        depth[i] = -Infinity;
+      }
+      var ay = 0.55 + time * 0.00075;
+      var ax = Math.sin(time * 0.00055) * 0.16;
+      var bob = Math.sin(time * 0.0011) * 0.03;
+
+      // Orbit dots around the headset.
+      for (i = 0; i < 28; i++) {
+        var oa = (i / 28) * Math.PI * 2 + time * 0.0009;
+        var op = project([Math.cos(oa) * 0.98, -0.55 + bob, Math.sin(oa) * 0.98], 0, ax * 0.3);
+        plot(op.x, op.y, (i % 2 === 0) ? 'o' : '*', -1.2);
+      }
+
+      // Headset edges, shifted slightly for bob.
+      var bounced = edges.map(function (edge) {
+        return [edge[0], edge[1]];
+      });
+      for (i = 0; i < bounced.length; i++) {
+        var a = bounced[i][0];
+        var b = bounced[i][1];
+        drawLine([a[0], a[1] + bob, a[2]], [b[0], b[1] + bob, b[2]], ay, ax);
+      }
+
+      var lines = [];
+      for (var r = 0; r < ROWS; r++) {
+        lines.push(chars.slice(r * COLS, (r + 1) * COLS).join(''));
+      }
+      vrPre.textContent = lines.join('\n');
+    }
+
+    if (reduce) {
+      renderFrame(1400);
+    } else {
+      var lastFrame = 0;
+      (function loop(now) {
+        if (!lastFrame || now - lastFrame >= 42) {
+          lastFrame = now;
+          renderFrame(now);
+        }
+        requestAnimationFrame(loop);
+      })(0);
+    }
+  }
+
+  /* ---------- Background music with shuffle ---------- */
   var audio = document.getElementById('bg-music');
   var musicBtn = document.getElementById('music-toggle');
-  var musicLabel = document.getElementById('music-label');
   var tracks = [
     'page-music/COLD TEARS.mp3',
     'page-music/Dead Inside.mp3',
     'page-music/Dream Space (Sped Up).mp3',
     'page-music/VYZEE - SOPHIE (Extended Remix)(slowed & reverb) tiktok version (if we can go up).mp3'
   ];
-  var trackIndex = 0;
+  var order = tracks.map(function (_, i) { return i; });
+  var queuePos = 0;
+  var currentIndex = 0;
   var playing = false;
   var userPaused = false;
 
-  function loadTrack(i) {
-    if (!audio || !tracks.length) return;
-    trackIndex = i % tracks.length;
-    audio.src = encodeURI(tracks[trackIndex]);
+  function shuffle(list) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = list[i];
+      list[i] = list[j];
+      list[j] = tmp;
+    }
+    return list;
   }
+  shuffle(order);
+  // Do not start on the same track twice in a row after reshuffle.
+  function reshuffle() {
+    var prev = currentIndex;
+    shuffle(order);
+    if (order.length > 1 && order[0] === prev) {
+      var swap = order[0];
+      order[0] = order[1];
+      order[1] = swap;
+    }
+  }
+
+  function shortName(path) {
+    var name = path.split('/').pop().replace(/\.mp3$/i, '');
+    try { name = decodeURIComponent(name); } catch (e) {}
+    if (name.length > 26) name = name.slice(0, 25) + '...';
+    return name;
+  }
+
+  function loadTrack(index) {
+    if (!audio || !tracks.length) return;
+    currentIndex = index;
+    audio.src = encodeURI(tracks[currentIndex]);
+  }
+
   function setUi(on) {
     playing = on;
     if (musicBtn) {
       musicBtn.classList.toggle('playing', on);
       musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      musicBtn.textContent = on
+        ? '[ MUSIC: ON // ' + shortName(tracks[currentIndex]) + ' ]'
+        : '[ MUSIC: OFF ]';
     }
-    if (musicLabel) musicLabel.textContent = on ? 'Music: ON' : 'Music: OFF';
   }
+
   function startMusic() {
     if (!audio) return;
     audio.volume = 0.45;
@@ -454,16 +656,27 @@
       setUi(!audio.paused);
     }
   }
+
   function stopMusic() {
     if (!audio) return;
     audio.pause();
     setUi(false);
   }
 
+  function nextTrack() {
+    queuePos++;
+    if (queuePos >= order.length) {
+      queuePos = 0;
+      reshuffle();
+    }
+    loadTrack(order[queuePos]);
+  }
+
   if (audio && musicBtn) {
-    loadTrack(0);
+    queuePos = 0;
+    loadTrack(order[queuePos]);
     audio.addEventListener('ended', function () {
-      loadTrack(trackIndex + 1);
+      nextTrack();
       if (playing && !userPaused) startMusic();
     });
     musicBtn.addEventListener('click', function () {
@@ -483,75 +696,6 @@
       startMusic();
     }, true);
   }
-
-  // Gentle particle field.
-  var canvas = document.getElementById('bg-canvas');
-  if (!canvas || reduce) return;
-  var ctx = canvas.getContext('2d');
-  var particles = [];
-  var w, h;
-
-  function resize() {
-    var ratio = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    canvas.width = w * ratio;
-    canvas.height = h * ratio;
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    var count = Math.max(24, Math.min(70, Math.floor(w * h / 18000)));
-    particles = [];
-    for (var i = 0; i < count; i++) {
-      particles.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1 + Math.random() * 2,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: (Math.random() - 0.5) * 0.35,
-        c: Math.random() > 0.5 ? '155,109,255' : '69,230,255'
-      });
-    }
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-    for (var i = 0; i < particles.length; i++) {
-      var p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < -10) p.x = w + 10;
-      if (p.x > w + 10) p.x = -10;
-      if (p.y < -10) p.y = h + 10;
-      if (p.y > h + 10) p.y = -10;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(' + p.c + ',0.55)';
-      ctx.shadowColor = 'rgba(' + p.c + ',0.8)';
-      ctx.shadowBlur = 8;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      for (var j = i + 1; j < particles.length; j++) {
-        var q = particles[j];
-        var dx = p.x - q.x;
-        var dy = p.y - q.y;
-        var d = Math.sqrt(dx * dx + dy * dy);
-        if (d < 110) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = 'rgba(140,120,220,' + (0.14 * (1 - d / 110)) + ')';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
-    }
-    requestAnimationFrame(draw);
-  }
-
-  window.addEventListener('resize', resize);
-  resize();
-  draw();
 })();
 </script>
 </body>

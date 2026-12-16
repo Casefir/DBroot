@@ -13,6 +13,7 @@ Modded Singularity builds for Meta Quest 3 and Quest 3S, plus an injectable DBro
   - `modmenu/native/dbinject.c` — ARM64 ptrace injector (`dlopen` remote call).
   - `modmenu/native/dbinput.c` — root controller input helper (`/dev/input/event*`).
   - `modmenu/build.sh` — builds all native parts and the APK.
+  - `modmenu/camera-mod-example.txt` — example camera mod preset for the import button.
 - `tools/gen_dbroot_glb.py`, `tools/gen_font_atlas.py`, `tools/patch_fexzploit.py` — generators and APK patch script for `Fexzploit.apk`.
 - `build/fexzploit.keystore` — local signing key for this build (alias `dbroot`, store/key password `dbroot123`).
 
@@ -42,7 +43,8 @@ Modded Singularity builds for Meta Quest 3 and Quest 3S, plus an injectable DBro
 
 1. Install and open **DBroot Mod Menu** on the headset (or sidequest it).
 2. Wait for the scan, or type the target game's package name.
-3. Pick the mods: Speed Boost, Low Gravity, Freeze Time, FPS Unlock, Tag All (best effort).
+3. Pick the mods: Speed Boost, Low Gravity, Freeze Time, FPS Unlock, Tag All (best effort), Long Arms (arm length slider, 1x-5x), Camera Mod (FOV slider + **Import camera mod file** to load a camera preset).
+   - Camera mod file format: simple `key=value` text or JSON with `on`, `fov`, `x`, `y`, `z` (also accepts `cam_on`, `cam_fov`, `cam_x`, `cam_y`, `cam_z`). See `modmenu/camera-mod-example.txt`.
 4. Tap **INJECT MOD MENU**. The app extracts `libdbmenu.so`, `dbinject`, and `dbinput` to `/data/local/tmp/dbroot`, writes the config and input files into the game's private files directory, restarts the game, attaches to its process with `dbinject`, calls `dlopen()` on `libdbmenu.so`, and starts `dbinput`.
 5. **REMOVE** stops `dbinput` and closes the game; the next launch has no menu.
 
@@ -59,6 +61,8 @@ In-game controls (from the controller through `dbinput`):
   - Low Gravity: `UnityEngine.Physics.set_gravity`.
   - FPS Unlock: `UnityEngine.QualitySettings.set_vSyncCount(0)` and `UnityEngine.Application.set_targetFrameRate(-1)`.
   - Tag All: best-effort scan for a `Tagger`/`GameManager` class with `TagAll`/`TagAllPlayers`/`TagAllGorillas`/`TagEveryone`.
+  - Long Arms: finds the player rig (`Player`, `VRRig`, `GorillaPlayer`, and other common names) and scales `arm`/`hand` transforms' local scale by the arm length factor.
+  - Camera Mod: `UnityEngine.Camera.get_main`, applies `set_fieldOfView` and a position offset (`cam_x`, `cam_y`, `cam_z`) to the main camera transform; restores the original values when turned off.
 - `dbinput` reads `/dev/input/event*` as root and writes a 16-byte state file into the game's `files/` directory; the library reads it each frame.
 
 ### Rebuild
@@ -82,7 +86,7 @@ apksigner sign --ks build/fexzploit.keystore --ks-pass pass:dbroot123 --key-pass
 - `dlopen()` from `/data/local/tmp` can be blocked by SELinux on some firmware; if injection fails, try placing `libdbmenu.so` in a path the target app can read.
 - The game must export the IL2CPP API symbols. Stripped builds will show `IL2CPP: NOT FOUND` and only show the menu.
 - The menu hooks `eglSwapBuffers`; a game that does not call it (or uses Vulkan) will not show the menu.
-- Tag All is best effort and depends on the game's class/method names.
+- Tag All, Long Arms, and Camera Mod are best effort and depend on the game's object/class names. Camera Mod can fight VR head tracking when a position offset is used.
 - The mod menu uses the same signing key as `Fexzploit.apk` (`build/fexzploit.keystore`).
 
 ## Signatures

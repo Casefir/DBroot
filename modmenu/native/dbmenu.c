@@ -130,6 +130,13 @@ struct cfg_state {
     int freeze;
     int fps;
     int tag;
+    int arms;
+    float arm_len;
+    int cam_on;
+    float cam_x;
+    float cam_y;
+    float cam_z;
+    float cam_fov;
 };
 
 static struct cfg_state g_cfg;
@@ -269,6 +276,13 @@ static void load_cfg(void)
     g_cfg.freeze = parse_int(line_value(buf, "freeze"), 0);
     g_cfg.fps = parse_int(line_value(buf, "fps"), 0);
     g_cfg.tag = parse_int(line_value(buf, "tag"), 0);
+    g_cfg.arms = parse_int(line_value(buf, "arms"), 0);
+    g_cfg.arm_len = parse_float(line_value(buf, "arm_len"), 2.0f);
+    g_cfg.cam_on = parse_int(line_value(buf, "cam_on"), 0);
+    g_cfg.cam_x = parse_float(line_value(buf, "cam_x"), 0.0f);
+    g_cfg.cam_y = parse_float(line_value(buf, "cam_y"), 0.0f);
+    g_cfg.cam_z = parse_float(line_value(buf, "cam_z"), 0.0f);
+    g_cfg.cam_fov = parse_float(line_value(buf, "cam_fov"), 90.0f);
     if (g_cfg.speed < 1.0f)
         g_cfg.speed = 1.0f;
     if (g_cfg.speed > 5.0f)
@@ -277,6 +291,18 @@ static void load_cfg(void)
         g_cfg.grav = 0.0f;
     if (g_cfg.grav > 1.0f)
         g_cfg.grav = 1.0f;
+    if (g_cfg.arm_len < 1.0f)
+        g_cfg.arm_len = 1.0f;
+    if (g_cfg.arm_len > 5.0f)
+        g_cfg.arm_len = 5.0f;
+    if (g_cfg.cam_x < -5.0f) g_cfg.cam_x = -5.0f;
+    if (g_cfg.cam_x > 5.0f) g_cfg.cam_x = 5.0f;
+    if (g_cfg.cam_y < -5.0f) g_cfg.cam_y = -5.0f;
+    if (g_cfg.cam_y > 5.0f) g_cfg.cam_y = 5.0f;
+    if (g_cfg.cam_z < -5.0f) g_cfg.cam_z = -5.0f;
+    if (g_cfg.cam_z > 5.0f) g_cfg.cam_z = 5.0f;
+    if (g_cfg.cam_fov < 30.0f) g_cfg.cam_fov = 30.0f;
+    if (g_cfg.cam_fov > 130.0f) g_cfg.cam_fov = 130.0f;
     if (!g_cfg_loaded) {
         g_last_cfg = g_cfg;
         g_cfg_loaded = 1;
@@ -323,9 +349,28 @@ static void put_f1(char *b, int *n, int cap, float v)
     put_int(b, n, cap, fr);
 }
 
+static void put_f2(char *b, int *n, int cap, float v)
+{
+    if (v < 0.0f) {
+        put_str(b, n, cap, "-");
+        v = -v;
+    }
+    int iv = (int)v;
+    int fr = (int)((v - (float)iv) * 100.0f + 0.5f);
+    if (fr >= 100) {
+        iv++;
+        fr = 0;
+    }
+    put_int(b, n, cap, iv);
+    put_str(b, n, cap, ".");
+    if (fr < 10)
+        put_str(b, n, cap, "0");
+    put_int(b, n, cap, fr);
+}
+
 static void save_cfg(void)
 {
-    char buf[512];
+    char buf[768];
     int n = 0;
     put_str(buf, &n, sizeof(buf), "speed_on=");
     put_int(buf, &n, sizeof(buf), g_cfg.speed_on);
@@ -341,6 +386,20 @@ static void save_cfg(void)
     put_int(buf, &n, sizeof(buf), g_cfg.fps);
     put_str(buf, &n, sizeof(buf), "\ntag=");
     put_int(buf, &n, sizeof(buf), g_cfg.tag);
+    put_str(buf, &n, sizeof(buf), "\narms=");
+    put_int(buf, &n, sizeof(buf), g_cfg.arms);
+    put_str(buf, &n, sizeof(buf), "\narm_len=");
+    put_f2(buf, &n, sizeof(buf), g_cfg.arm_len);
+    put_str(buf, &n, sizeof(buf), "\ncam_on=");
+    put_int(buf, &n, sizeof(buf), g_cfg.cam_on);
+    put_str(buf, &n, sizeof(buf), "\ncam_x=");
+    put_f2(buf, &n, sizeof(buf), g_cfg.cam_x);
+    put_str(buf, &n, sizeof(buf), "\ncam_y=");
+    put_f2(buf, &n, sizeof(buf), g_cfg.cam_y);
+    put_str(buf, &n, sizeof(buf), "\ncam_z=");
+    put_f2(buf, &n, sizeof(buf), g_cfg.cam_z);
+    put_str(buf, &n, sizeof(buf), "\ncam_fov=");
+    put_f2(buf, &n, sizeof(buf), g_cfg.cam_fov);
     put_str(buf, &n, sizeof(buf), "\n");
     int fd = open(g_cfg_path, O_WRONLY | O_TRUNC);
     if (fd >= 0) {
@@ -686,8 +745,23 @@ static void format_row_value(int row, char *out)
         put_str(out, &n, 32, g_cfg.freeze ? "ON" : "OFF");
     } else if (row == 3) {
         put_str(out, &n, 32, g_cfg.fps ? "ON" : "OFF");
-    } else {
+    } else if (row == 4) {
         put_str(out, &n, 32, g_cfg.tag ? "ON" : "OFF");
+    } else if (row == 5) {
+        if (g_cfg.arms) {
+            put_str(out, &n, 32, "ON  ");
+            put_f1(out, &n, 32, g_cfg.arm_len);
+            put_str(out, &n, 32, "x");
+        } else {
+            put_str(out, &n, 32, "OFF");
+        }
+    } else {
+        if (g_cfg.cam_on) {
+            put_str(out, &n, 32, "ON  FOV ");
+            put_int(out, &n, 32, (int)(g_cfg.cam_fov + 0.5f));
+        } else {
+            put_str(out, &n, 32, "OFF");
+        }
     }
 }
 
@@ -701,7 +775,7 @@ static void render_menu(int vw, int vh)
     float base = (float)(vw < vh ? vw : vh);
     float s = base / 720.0f;
     float pw = 620.0f * s;
-    float ph = 478.0f * s;
+    float ph = 598.0f * s;
     float px = ((float)vw - pw) * 0.5f;
     float py = ((float)vh - ph) * 0.5f;
     float titleH = 68.0f * s;
@@ -719,12 +793,13 @@ static void render_menu(int vw, int vh)
     draw_text(px + pw - pad - text_width(ts2, "GORILLA TAG FAN GAMES"), py + 27.0f * s, ts2,
               "GORILLA TAG FAN GAMES", 0.85f, 0.95f, 1.0f, 0.9f);
 
-    const char *labels[5] = {
-        "Speed Boost", "Low Gravity", "Freeze Time", "FPS Unlock", "Tag All (best effort)"
+    const char *labels[7] = {
+        "Speed Boost", "Low Gravity", "Freeze Time", "FPS Unlock", "Tag All (best effort)",
+        "Long Arms", "Camera Mod"
     };
     float rowY = py + titleH + 18.0f * s;
     float fs = 1.12f * s;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 7; i++) {
         if (i == g_sel) {
             solid_quad(px + 12.0f * s, rowY, pw - 24.0f * s, rowH - 8.0f * s,
                        0.26f, 0.16f, 0.52f, 0.92f);
@@ -738,10 +813,11 @@ static void render_menu(int vw, int vh)
         char val[32];
         format_row_value(i, val);
         float vw_t = text_width(fs, val);
-        if (i == 0 || i == 1 || i == 2 || i == 3 || i == 4) {
+        if (i >= 0 && i < 7) {
             /* value colour: cyan when on, grey when off */
             int on = (i == 0) ? g_cfg.speed_on : (i == 1) ? g_cfg.grav_on :
-                     (i == 2) ? g_cfg.freeze : (i == 3) ? g_cfg.fps : g_cfg.tag;
+                     (i == 2) ? g_cfg.freeze : (i == 3) ? g_cfg.fps :
+                     (i == 4) ? g_cfg.tag : (i == 5) ? g_cfg.arms : g_cfg.cam_on;
             if (on)
                 draw_text(px + pw - 32.0f * s - vw_t, rowY + 16.0f * s, fs, val, 0.10f, 0.82f, 1.0f, 1.0f);
             else
@@ -822,6 +898,7 @@ typedef const char *(*f_class_get_namespace)(void *);
 typedef u32 (*f_method_get_flags)(void *, u32 *);
 typedef void *(*f_class_get_field_from_name)(void *, const char *);
 typedef void (*f_field_static_get_value)(void *, void *);
+typedef void *(*f_string_new)(const char *);
 
 static f_domain_get p_domain_get;
 static f_domain_get_assemblies p_domain_get_assemblies;
@@ -835,8 +912,13 @@ static f_class_get_name p_class_get_name;
 static f_method_get_flags p_method_get_flags;
 static f_class_get_field_from_name p_class_get_field_from_name;
 static f_field_static_get_value p_field_static_get_value;
+static f_string_new p_string_new;
 
 static void *g_m_time_scale, *g_m_gravity, *g_m_target_fps, *g_m_vsync;
+static void *g_m_cam_get_main, *g_m_cam_set_fov, *g_m_cam_get_fov;
+static void *g_m_cam_transform;
+static void *g_m_tr_get_pos, *g_m_tr_set_pos, *g_m_tr_get_lscale, *g_m_tr_set_lscale;
+static void *g_m_tr_child_count, *g_m_tr_get_child, *g_m_obj_get_name, *g_m_go_find, *g_m_go_transform;
 static int g_il2cpp_period;
 
 static void try_load_il2cpp(void)
@@ -865,6 +947,7 @@ static void try_load_il2cpp(void)
     p_method_get_flags = (f_method_get_flags)dlsym(h, "il2cpp_method_get_flags");
     p_class_get_field_from_name = (f_class_get_field_from_name)dlsym(h, "il2cpp_class_get_field_from_name");
     p_field_static_get_value = (f_field_static_get_value)dlsym(h, "il2cpp_field_static_get_value");
+    p_string_new = (f_string_new)dlsym(h, "il2cpp_string_new");
     if (!p_domain_get || !p_domain_get_assemblies || !p_assembly_get_image ||
         !p_class_from_name || !p_class_get_method_from_name || !p_runtime_invoke)
         return;
@@ -874,6 +957,79 @@ static void try_load_il2cpp(void)
 struct v3 {
     float x, y, z;
 };
+
+/* IL2CPP runtime_invoke can return value types unboxed (pointer to data) or as a
+ * boxed Il2CppObject* depending on version. Detect a boxed object by its klass pointer. */
+static int ret_is_boxed(void *ret)
+{
+    if (!ret)
+        return 0;
+    u64 first = *(u64 *)ret;
+    return (first >> 40) != 0;
+}
+
+static int ret_to_int(void *ret, int def)
+{
+    if (!ret)
+        return def;
+    if (ret_is_boxed(ret))
+        return *(int *)((u8 *)ret + 16);
+    return *(int *)ret;
+}
+
+static int ret_to_v3(void *ret, struct v3 *out)
+{
+    if (!ret || !out)
+        return 0;
+    float *f = ret_is_boxed(ret) ? (float *)((u8 *)ret + 16) : (float *)ret;
+    out->x = f[0];
+    out->y = f[1];
+    out->z = f[2];
+    return 1;
+}
+
+static void *invoke0(void *method, void *obj)
+{
+    if (!method || !g_il2cpp_ok)
+        return 0;
+    void *exc = 0;
+    return p_runtime_invoke(method, obj, 0, &exc);
+}
+
+static void *invoke_str(void *method, const char *s)
+{
+    if (!method || !g_il2cpp_ok || !p_string_new)
+        return 0;
+    void *str = p_string_new(s);
+    if (!str)
+        return 0;
+    void *params[1] = { str };
+    void *exc = 0;
+    return p_runtime_invoke(method, 0, params, &exc);
+}
+
+static void invoke_v3(void *method, void *obj, float x, float y, float z)
+{
+    if (!method || !g_il2cpp_ok)
+        return;
+    struct v3 v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    void *params[1] = { &v };
+    void *exc = 0;
+    p_runtime_invoke(method, obj, params, &exc);
+}
+
+static void invoke_f1_on(void *method, void *obj, float v)
+{
+    if (!method || !g_il2cpp_ok)
+        return;
+    float arg = v;
+    void *params[1] = { &arg };
+    void *exc = 0;
+    p_runtime_invoke(method, obj, params, &exc);
+}
 
 static void *find_method_in_images(const char *ns, const char *cls, const char *method, int argc)
 {
@@ -990,6 +1146,205 @@ static void try_tag_all(void)
     }
 }
 
+/* ---- Long Arms ---- */
+struct il2cpp_str {
+    void *klass;
+    void *monitor;
+    s32 length;
+    u16 chars[1];
+};
+
+static int str_has_lower(void *str, const char *needle)
+{
+    if (!str)
+        return 0;
+    struct il2cpp_str *s = (struct il2cpp_str *)str;
+    int len = s->length;
+    if (len <= 0 || len > 512)
+        return 0;
+    int nl = (int)slen(needle);
+    if (nl == 0 || nl > len)
+        return 0;
+    for (int i = 0; i + nl <= len; i++) {
+        int ok = 1;
+        for (int j = 0; j < nl; j++) {
+            u16 c = s->chars[i + j];
+            if (c >= 'A' && c <= 'Z')
+                c = (u16)(c + 32);
+            if (c != (u16)needle[j]) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok)
+            return 1;
+    }
+    return 0;
+}
+
+struct arm_entry {
+    void *tr;
+    float bx, by, bz;
+};
+static struct arm_entry g_arm_cache[64];
+static int g_arm_cache_n;
+static void *g_arm_found[48];
+static int g_arm_found_kind[48];
+static int g_arm_found_n;
+static int g_arm_found_has_arm;
+static int g_arms_was_on;
+
+static int arm_find_cache(void *tr)
+{
+    for (int i = 0; i < g_arm_cache_n; i++)
+        if (g_arm_cache[i].tr == tr)
+            return i;
+    return -1;
+}
+
+static void arm_collect(void *tr, int depth)
+{
+    if (!tr || depth > 6 || g_arm_found_n >= 48)
+        return;
+    void *name_obj = invoke0(g_m_obj_get_name, tr);
+    if (name_obj) {
+        int is_arm = str_has_lower(name_obj, "arm") || str_has_lower(name_obj, "forearm");
+        int is_hand = str_has_lower(name_obj, "hand");
+        if (is_arm || is_hand) {
+            g_arm_found[g_arm_found_n] = tr;
+            g_arm_found_kind[g_arm_found_n] = is_arm ? 1 : 2;
+            g_arm_found_n++;
+            if (is_arm)
+                g_arm_found_has_arm = 1;
+        }
+    }
+    int cc = ret_to_int(invoke0(g_m_tr_child_count, tr), 0);
+    if (cc > 128)
+        cc = 128;
+    for (int i = 0; i < cc && g_arm_found_n < 48; i++) {
+        int arg = i;
+        void *params[1] = { &arg };
+        void *exc = 0;
+        void *child = p_runtime_invoke(g_m_tr_get_child, tr, params, &exc);
+        if (child)
+            arm_collect(child, depth + 1);
+    }
+}
+
+static void apply_long_arms(int enabled, float len)
+{
+    if (!g_il2cpp_ok || !g_m_go_find || !g_m_go_transform || !g_m_tr_get_lscale ||
+        !g_m_tr_set_lscale || !g_m_tr_child_count || !g_m_tr_get_child ||
+        !g_m_obj_get_name || !p_string_new)
+        return;
+    if (!enabled && !g_arms_was_on)
+        return;
+    const char *roots[9] = {
+        "Player", "LocalPlayer", "Local Player", "GorillaPlayer", "VRRig",
+        "LocalVRRig", "Player Rig", "PlayerRig", "Gorilla"
+    };
+    void *found_roots[9];
+    int nr = 0;
+    g_arm_found_n = 0;
+    g_arm_found_has_arm = 0;
+    for (int i = 0; i < 9; i++) {
+        void *go = invoke_str(g_m_go_find, roots[i]);
+        if (!go)
+            continue;
+        void *tr = invoke0(g_m_go_transform, go);
+        if (!tr)
+            continue;
+        int dup = 0;
+        for (int j = 0; j < nr; j++)
+            if (found_roots[j] == tr)
+                dup = 1;
+        if (dup)
+            continue;
+        found_roots[nr++] = tr;
+        arm_collect(tr, 0);
+    }
+    for (int i = 0; i < g_arm_found_n; i++) {
+        if (g_arm_found_kind[i] == 2 && g_arm_found_has_arm)
+            continue;
+        void *tr = g_arm_found[i];
+        int idx = arm_find_cache(tr);
+        if (idx < 0) {
+            struct v3 base;
+            if (!ret_to_v3(invoke0(g_m_tr_get_lscale, tr), &base))
+                continue;
+            if (g_arm_cache_n >= 64)
+                continue;
+            idx = g_arm_cache_n++;
+            g_arm_cache[idx].tr = tr;
+            g_arm_cache[idx].bx = base.x;
+            g_arm_cache[idx].by = base.y;
+            g_arm_cache[idx].bz = base.z;
+        }
+        float f = enabled ? len : 1.0f;
+        invoke_v3(g_m_tr_set_lscale, tr, g_arm_cache[idx].bx * f,
+                  g_arm_cache[idx].by * f, g_arm_cache[idx].bz * f);
+    }
+    g_arms_was_on = enabled;
+}
+
+/* ---- Camera Mod ---- */
+static void *g_cam_tr;
+static struct v3 g_cam_base_pos;
+static float g_cam_base_fov;
+static int g_cam_cached;
+static int g_cam_was_on;
+
+static void camera_restore(void *tr, float x, float y, float z, float fov)
+{
+    if (tr)
+        invoke_v3(g_m_tr_set_pos, tr, x, y, z);
+}
+
+static void apply_camera(int enabled)
+{
+    if (!g_il2cpp_ok || !g_m_cam_get_main || !g_m_cam_set_fov || !g_m_cam_transform ||
+        !g_m_tr_get_pos || !g_m_tr_set_pos)
+        return;
+    if (!enabled && !g_cam_was_on)
+        return;
+    void *cam = invoke0(g_m_cam_get_main, 0);
+    if (!cam)
+        return;
+    void *tr = invoke0(g_m_cam_transform, cam);
+    if (!tr)
+        return;
+    if (enabled) {
+        if (!g_cam_cached || g_cam_tr != tr) {
+            struct v3 base;
+            if (ret_to_v3(invoke0(g_m_tr_get_pos, tr), &base)) {
+                g_cam_base_pos = base;
+                void *fret = g_m_cam_get_fov ? invoke0(g_m_cam_get_fov, cam) : 0;
+                if (fret) {
+                    float *fp = ret_is_boxed(fret) ? (float *)((u8 *)fret + 16) : (float *)fret;
+                    g_cam_base_fov = *fp;
+                } else {
+                    g_cam_base_fov = 90.0f;
+                }
+                g_cam_tr = tr;
+                g_cam_cached = 1;
+            }
+        }
+        if (g_cam_cached && g_cam_tr == tr) {
+            invoke_v3(g_m_tr_set_pos, tr,
+                      g_cam_base_pos.x + g_cfg.cam_x,
+                      g_cam_base_pos.y + g_cfg.cam_y,
+                      g_cam_base_pos.z + g_cfg.cam_z);
+            invoke_f1_on(g_m_cam_set_fov, cam, g_cfg.cam_fov);
+        }
+    } else if (g_cam_cached && g_cam_tr == tr) {
+        camera_restore(tr, g_cam_base_pos.x, g_cam_base_pos.y, g_cam_base_pos.z, g_cam_base_fov);
+        invoke_f1_on(g_m_cam_set_fov, cam, g_cam_base_fov);
+        g_cam_cached = 0;
+        g_cam_tr = 0;
+    }
+    g_cam_was_on = enabled;
+}
+
 static void apply_mods(void)
 {
     if (!g_il2cpp_ok)
@@ -999,11 +1354,27 @@ static void apply_mods(void)
         g_m_gravity = find_method_in_images("UnityEngine", "Physics", "set_gravity", 1);
         g_m_target_fps = find_method_in_images("UnityEngine", "Application", "set_targetFrameRate", 1);
         g_m_vsync = find_method_in_images("UnityEngine", "QualitySettings", "set_vSyncCount", 1);
+        g_m_cam_get_main = find_method_in_images("UnityEngine", "Camera", "get_main", 0);
+        g_m_cam_set_fov = find_method_in_images("UnityEngine", "Camera", "set_fieldOfView", 1);
+        g_m_cam_get_fov = find_method_in_images("UnityEngine", "Camera", "get_fieldOfView", 0);
+        g_m_cam_transform = find_method_in_images("UnityEngine", "Component", "get_transform", 0);
+        g_m_go_transform = find_method_in_images("UnityEngine", "GameObject", "get_transform", 0);
+        g_m_tr_get_pos = find_method_in_images("UnityEngine", "Transform", "get_position", 0);
+        g_m_tr_set_pos = find_method_in_images("UnityEngine", "Transform", "set_position", 1);
+        g_m_tr_get_lscale = find_method_in_images("UnityEngine", "Transform", "get_localScale", 0);
+        g_m_tr_set_lscale = find_method_in_images("UnityEngine", "Transform", "set_localScale", 1);
+        g_m_tr_child_count = find_method_in_images("UnityEngine", "Transform", "get_childCount", 0);
+        g_m_tr_get_child = find_method_in_images("UnityEngine", "Transform", "GetChild", 1);
+        g_m_obj_get_name = find_method_in_images("UnityEngine", "Object", "get_name", 0);
+        g_m_go_find = find_method_in_images("UnityEngine", "GameObject", "Find", 1);
     }
     int changed = (g_cfg.speed_on != g_last_cfg.speed_on) || (g_cfg.freeze != g_last_cfg.freeze) ||
                   (g_cfg.speed != g_last_cfg.speed) || (g_cfg.grav_on != g_last_cfg.grav_on) ||
                   (g_cfg.grav != g_last_cfg.grav) || (g_cfg.fps != g_last_cfg.fps) ||
-                  (g_cfg.tag != g_last_cfg.tag);
+                  (g_cfg.tag != g_last_cfg.tag) || (g_cfg.arms != g_last_cfg.arms) ||
+                  (g_cfg.arm_len != g_last_cfg.arm_len) || (g_cfg.cam_on != g_last_cfg.cam_on) ||
+                  (g_cfg.cam_x != g_last_cfg.cam_x) || (g_cfg.cam_y != g_last_cfg.cam_y) ||
+                  (g_cfg.cam_z != g_last_cfg.cam_z) || (g_cfg.cam_fov != g_last_cfg.cam_fov);
     int periodic = (g_frame % 120) == 0;
     if (changed || periodic) {
         float ts = g_cfg.freeze ? 0.0f : (g_cfg.speed_on ? g_cfg.speed : 1.0f);
@@ -1019,6 +1390,8 @@ static void apply_mods(void)
             invoke_i1(g_m_vsync, 1);
             invoke_i1(g_m_target_fps, 60);
         }
+        apply_long_arms(g_cfg.arms, g_cfg.arm_len);
+        apply_camera(g_cfg.cam_on);
     }
     if (g_cfg.tag && !g_last_cfg.tag) {
         g_tag_targets_tried = 0;
@@ -1044,7 +1417,7 @@ static void read_input(void)
                 g_nav_cool--;
             if (g_nav_cool == 0) {
                 if (diry != 0) {
-                    g_sel = (g_sel + (diry > 0 ? 1 : 4)) % 5;
+                    g_sel = (g_sel + (diry > 0 ? 1 : 6)) % 7;
                     g_nav_cool = 10;
                 } else if (dirx != 0) {
                     if (g_sel == 0) {
@@ -1059,8 +1432,16 @@ static void read_input(void)
                         g_cfg.freeze = !g_cfg.freeze;
                     } else if (g_sel == 3) {
                         g_cfg.fps = !g_cfg.fps;
-                    } else {
+                    } else if (g_sel == 4) {
                         g_cfg.tag = !g_cfg.tag;
+                    } else if (g_sel == 5) {
+                        g_cfg.arm_len += dirx > 0 ? 0.25f : -0.25f;
+                        if (g_cfg.arm_len < 1.0f) g_cfg.arm_len = 1.0f;
+                        if (g_cfg.arm_len > 5.0f) g_cfg.arm_len = 5.0f;
+                    } else {
+                        g_cfg.cam_fov += dirx > 0 ? 5.0f : -5.0f;
+                        if (g_cfg.cam_fov < 30.0f) g_cfg.cam_fov = 30.0f;
+                        if (g_cfg.cam_fov > 130.0f) g_cfg.cam_fov = 130.0f;
                     }
                     g_nav_cool = 10;
                     save_cfg();
@@ -1076,7 +1457,9 @@ static void read_input(void)
                 else if (g_sel == 1) g_cfg.grav_on = !g_cfg.grav_on;
                 else if (g_sel == 2) g_cfg.freeze = !g_cfg.freeze;
                 else if (g_sel == 3) g_cfg.fps = !g_cfg.fps;
-                else g_cfg.tag = !g_cfg.tag;
+                else if (g_sel == 4) g_cfg.tag = !g_cfg.tag;
+                else if (g_sel == 5) g_cfg.arms = !g_cfg.arms;
+                else g_cfg.cam_on = !g_cfg.cam_on;
                 save_cfg();
             }
             if (b_pressed)

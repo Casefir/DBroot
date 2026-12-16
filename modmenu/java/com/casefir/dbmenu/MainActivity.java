@@ -1,8 +1,10 @@
 package com.casefir.dbmenu;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -19,13 +21,17 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
@@ -43,9 +49,12 @@ public class MainActivity extends Activity {
     private EditText packageEdit;
     private String selectedPackage = "";
 
-    private CheckBox speedOn, gravOn, freezeOn, fpsOn, tagOn;
-    private SeekBar speedBar, gravBar;
-    private TextView speedValue, gravValue;
+    private CheckBox speedOn, gravOn, freezeOn, fpsOn, tagOn, armsOn, camOn;
+    private SeekBar speedBar, gravBar, armBar, camFovBar;
+    private TextView speedValue, gravValue, armValue, camValue;
+    private String cameraFileName = "";
+    private float camX = 0f, camY = 0f, camZ = 0f;
+    private static final int REQ_IMPORT_CAM = 41;
 
     private Button injectButton, removeButton;
 
@@ -194,6 +203,57 @@ public class MainActivity extends Activity {
         tagOn.setPadding(dp(12), dp(8), dp(12), dp(8));
         root.addView(tagOn);
 
+        LinearLayout armsRow = new LinearLayout(this);
+        armsRow.setOrientation(LinearLayout.VERTICAL);
+        armsRow.setBackgroundColor(CARD);
+        armsRow.setPadding(dp(12), dp(8), dp(12), dp(8));
+        armsOn = new CheckBox(this);
+        armsOn.setText("Long Arms");
+        armsOn.setTextColor(TEXT);
+        armsOn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        armsRow.addView(armsOn);
+        armValue = label("2.00x arm length", 13, CYAN, false);
+        armsRow.addView(armValue);
+        armBar = new SeekBar(this);
+        armBar.setMax(16);
+        armBar.setProgress(4); // 1.0 + 4*0.25 = 2.0x
+        armBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                armValue.setText(String.format(Locale.US, "%.2fx arm length", 1.0f + p * 0.25f));
+            }
+            public void onStartTrackingTouch(SeekBar sb) {}
+            public void onStopTrackingTouch(SeekBar sb) {}
+        });
+        armsRow.addView(armBar);
+        root.addView(armsRow);
+
+        LinearLayout camRow = new LinearLayout(this);
+        camRow.setOrientation(LinearLayout.VERTICAL);
+        camRow.setBackgroundColor(CARD);
+        camRow.setPadding(dp(12), dp(8), dp(12), dp(8));
+        camOn = new CheckBox(this);
+        camOn.setText("Camera Mod (FOV + imported offset)");
+        camOn.setTextColor(TEXT);
+        camOn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        camRow.addView(camOn);
+        camValue = label("FOV 90 | offset 0.0, 0.0, 0.0", 13, CYAN, false);
+        camRow.addView(camValue);
+        camFovBar = new SeekBar(this);
+        camFovBar.setMax(20);
+        camFovBar.setProgress(12); // 30 + 12*5 = 90
+        camFovBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                updateCamLabel();
+            }
+            public void onStartTrackingTouch(SeekBar sb) {}
+            public void onStopTrackingTouch(SeekBar sb) {}
+        });
+        camRow.addView(camFovBar);
+        Button importCam = button("Import camera mod file (.txt / .cam / .json)", Color.rgb(45, 40, 72));
+        importCam.setOnClickListener(v -> openCameraPicker());
+        camRow.addView(importCam);
+        root.addView(camRow);
+
         View spacer2 = new View(this);
         spacer2.setLayoutParams(new LinearLayout.LayoutParams(1, dp(16)));
         root.addView(spacer2);
@@ -306,16 +366,113 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    private int camFov() {
+        return 30 + camFovBar.getProgress() * 5;
+    }
+
+    private void updateCamLabel() {
+        if (camValue == null) return;
+        camValue.setText(String.format(Locale.US, "FOV %d | offset %.1f, %.1f, %.1f%s",
+                camFov(), camX, camY, camZ,
+                cameraFileName.isEmpty() ? "" : " | " + cameraFileName));
+    }
+
+    private void openCameraPicker() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        try {
+            startActivityForResult(intent, REQ_IMPORT_CAM);
+        } catch (Exception e) {
+            setStatus("File picker error: " + e);
+        }
+    }
+
+    private static float parseNumber(String text, String keys, float def) {
+        try {
+            Pattern p = Pattern.compile("(?i)(?:^|[^a-z0-9_])(?:" + keys +
+                    ")\\s*[:=]?\\s*(-?\\d+(?:\\.\\d+)?)");
+            Matcher m = p.matcher(text);
+            if (m.find()) return Float.parseFloat(m.group(1));
+        } catch (Exception ignored) {}
+        return def;
+    }
+
+    private static int parseFlag(String text, String keys, int def) {
+        try {
+            Pattern p = Pattern.compile("(?i)(?:^|[^a-z0-9_])(?:" + keys +
+                    ")\\s*[:=]?\\s*(true|1|on|yes|false|0|off|no)");
+            Matcher m = p.matcher(text);
+            if (m.find()) {
+                String v = m.group(1).toLowerCase(Locale.US);
+                return (v.equals("true") || v.equals("1") || v.equals("on") || v.equals("yes")) ? 1 : 0;
+            }
+        } catch (Exception ignored) {}
+        return def;
+    }
+
+    private void applyCameraText(String text, String name) {
+        text = text.replace("\"", " ").replace("'", " ").replace("{", " ").replace("}", " ").replace(",", " ");
+        float fov = parseNumber(text, "cam_fov|fov", 90f);
+        float x = parseNumber(text, "cam_x|x", camX);
+        float y = parseNumber(text, "cam_y|y", camY);
+        float z = parseNumber(text, "cam_z|z", camZ);
+        int on = parseFlag(text, "cam_on|enabled|on", 1);
+        if (fov < 30f) fov = 30f;
+        if (fov > 130f) fov = 130f;
+        if (x < -5f) x = -5f;
+        if (x > 5f) x = 5f;
+        if (y < -5f) y = -5f;
+        if (y > 5f) y = 5f;
+        if (z < -5f) z = -5f;
+        if (z > 5f) z = 5f;
+        camX = x;
+        camY = y;
+        camZ = z;
+        cameraFileName = name == null ? "" : name;
+        camFovBar.setProgress(Math.round((fov - 30f) / 5f));
+        camOn.setChecked(on == 1);
+        updateCamLabel();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_IMPORT_CAM || resultCode != RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        Uri uri = data.getData();
+        try (InputStream in = getContentResolver().openInputStream(uri);
+             BufferedReader br = new BufferedReader(new InputStreamReader(in, "UTF-8"))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = br.readLine()) != null && sb.length() < 16384) {
+                sb.append(line).append('\n');
+            }
+            String name = uri.getLastPathSegment();
+            if (name != null && name.contains(":")) name = name.substring(name.lastIndexOf(':') + 1);
+            applyCameraText(sb.toString(), name == null ? "camera-mod" : name);
+            setStatus("Imported camera mod: " + cameraFileName + " (FOV " + camFov() +
+                    ", offset " + camX + ", " + camY + ", " + camZ + ")");
+        } catch (Exception e) {
+            setStatus("Import failed: " + e);
+        }
+    }
+
     private String buildCfg() {
         float speed = 1.0f + speedBar.getProgress() * 0.25f;
         float grav = gravBar.getProgress() * 0.1f;
+        float armLen = 1.0f + armBar.getProgress() * 0.25f;
         return String.format(Locale.US,
-                "speed_on=%d\nspeed=%.2f\ngrav_on=%d\ngrav=%.1f\nfreeze=%d\nfps=%d\ntag=%d\n",
+                "speed_on=%d\nspeed=%.2f\ngrav_on=%d\ngrav=%.1f\nfreeze=%d\nfps=%d\ntag=%d\n" +
+                "arms=%d\narm_len=%.2f\ncam_on=%d\ncam_x=%.2f\ncam_y=%.2f\ncam_z=%.2f\ncam_fov=%.2f\n",
                 speedOn.isChecked() ? 1 : 0, speed,
                 gravOn.isChecked() ? 1 : 0, grav,
                 freezeOn.isChecked() ? 1 : 0,
                 fpsOn.isChecked() ? 1 : 0,
-                tagOn.isChecked() ? 1 : 0);
+                tagOn.isChecked() ? 1 : 0,
+                armsOn.isChecked() ? 1 : 0, armLen,
+                camOn.isChecked() ? 1 : 0, camX, camY, camZ, (float) camFov());
     }
 
     private void doInject() {

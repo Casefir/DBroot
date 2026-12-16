@@ -1,0 +1,8 @@
+# DBroot Mod Menu camera mod preset
+# Import this file with "Import camera mod file" in the DBroot Mod Menu app.
+# Keys: on (1/0), fov (30-130), x/y/z (camera offset, -5 to 5)
+on=1
+fov=95
+x=0.0
+y=0.2
+z=-0.5

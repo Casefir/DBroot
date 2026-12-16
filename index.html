@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBroot / Fexzploit</title>
+<style>
+  :root {
+    --bg: #0b0a12;
+    --panel: #151321;
+    --text: #ece9ff;
+    --muted: #a9a3c9;
+    --purple: #9b6dff;
+    --cyan: #45e6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #241a45 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header, main, footer { max-width: 900px; margin: 0 auto; padding: 24px; }
+  .hero { padding-top: 56px; text-align: center; }
+  h1 {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    margin: 0;
+    letter-spacing: 0.08em;
+  }
+  h1 span.purple { color: var(--purple); }
+  h1 span.cyan { color: var(--cyan); }
+  .tagline { color: var(--muted); margin: 12px auto 28px; max-width: 620px; line-height: 1.5; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  a.button {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    color: #0b0a12;
+    background: linear-gradient(135deg, var(--purple), var(--cyan));
+  }
+  a.button.secondary {
+    color: var(--text);
+    background: transparent;
+    border: 1px solid #4b3f7a;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 32px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid #2b2544;
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .card h2 { margin-top: 0; font-size: 1.1rem; }
+  .card p, .card li { color: var(--muted); line-height: 1.5; }
+  .card a { color: var(--cyan); }
+  .dl { list-style: none; padding: 0; margin: 12px 0 0; }
+  .dl li { margin: 8px 0; }
+  .dl a { font-weight: 600; }
+  code {
+    background: #0e0c17;
+    border: 1px solid #2b2544;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 0.9em;
+  }
+  .warn {
+    border-color: #6b4a1f;
+    background: #1d160c;
+  }
+  footer { color: var(--muted); font-size: 0.9rem; text-align: center; padding-bottom: 40px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1><span class="purple">DB</span><span class="cyan">ROOT</span></h1>
+  <p class="tagline">Modded Singularity builds for Meta Quest 3 and Quest 3S, a DBroot boot animation, and an injectable DBroot Mod Menu for Gorilla Tag fan games.</p>
+  <div class="buttons">
+    <a class="button" href="Fexzploit.apk" download>Download Fexzploit.apk</a>
+    <a class="button secondary" href="DBrootModMenu.apk" download>Download DBroot Mod Menu</a>
+    <a class="button secondary" href="https://github.com/casefir/dbroot">View source on GitHub</a>
+  </div>
+</header>
+
+<main>
+  <section class="grid">
+    <div class="card">
+      <h2>Fexzploit (DBroot)</h2>
+      <p>Based on Singularity-Fexz, with the app renamed to <strong>DBroot</strong> and a new DBroot boot animation.</p>
+      <p>Package: <code>casefir.db.root</code><br>Version: 67<br>Target: Quest 3S build <code>4183210024500610</code></p>
+      <ul class="dl">
+        <li><a href="Fexzploit.apk" download>Fexzploit.apk</a></li>
+        <li><a href="Fexzploit.apk.idsig" download>Fexzploit.apk.idsig</a></li>
+        <li><a href="Singularity-Fexz.apk" download>Singularity-Fexz.apk (previous build)</a></li>
+        <li><a href="Singularity.apk" download>Singularity.apk (original)</a></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>DBroot Mod Menu</h2>
+      <p>Injects a native mod menu into arm64 Unity IL2CPP Gorilla Tag fan games. Needs root (<code>su</code>).</p>
+      <p>Mods: Speed Boost, Low Gravity, Freeze Time, FPS Unlock, Tag All (best effort).</p>
+      <ul class="dl">
+        <li><a href="DBrootModMenu.apk" download>DBrootModMenu.apk</a></li>
+        <li><a href="DBrootModMenu.apk.idsig" download>DBrootModMenu.apk.idsig</a></li>
+        <li><a href="DBroot-sources.zip" download>DBroot-sources.zip</a></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Root support and limits</h2>
+      <ul>
+        <li>Quest 3: <code>53145330026600520</code>, <code>53145330033300520</code></li>
+        <li>Quest 3S: <code>4183210006000610</code> through <code>4183210021300610</code></li>
+        <li><code>4183210024500610</code> is patched for Lantern and only gets the experimental CVE-2026-52910 crash-only trigger.</li>
+        <li>Newer builds are not rootable.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Source and docs</h2>
+      <ul class="dl">
+        <li><a href="README.md">README.md</a></li>
+        <li><a href="https://github.com/casefir/dbroot/tree/main/modmenu">modmenu/</a></li>
+        <li><a href="https://github.com/casefir/dbroot/tree/main/tools">tools/</a></li>
+        <li><a href="https://github.com/casefir/dbroot/tree/main/exploit">exploit/</a></li>
+      </ul>
+    </div>
+
+    <div class="card warn">
+      <h2>Not tested on hardware</h2>
+      <p>No Quest headset or Gorilla Tag fan game was available for testing. Rooting, the crash trigger, the boot animation, mod menu injection, and in-game mods are not verified on a device. The crash trigger can panic and reboot the headset.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  DBroot / Fexzploit by casefir · <a href="https://github.com/casefir/dbroot" style="color: var(--cyan);">github.com/casefir/dbroot</a>
+</footer>
+</body>
+</html>

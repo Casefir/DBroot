@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DBroot / Fexzploit</title>
+<title>dbroot / Fexzploit</title>
 <style>
   :root {
     --bg: #0b0a12;
@@ -14,48 +14,135 @@
     --cyan: #45e6ff;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background: radial-gradient(circle at 20% 0%, #241a45 0%, var(--bg) 55%);
     color: var(--text);
     min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
   }
-  header, main, footer { max-width: 900px; margin: 0 auto; padding: 24px; }
-  .hero { padding-top: 56px; text-align: center; }
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .orb-1 { width: 320px; height: 320px; background: var(--purple); top: -100px; left: -80px; animation: drift1 14s ease-in-out infinite alternate; }
+  .orb-2 { width: 280px; height: 280px; background: var(--cyan); bottom: -100px; right: -70px; animation: drift2 18s ease-in-out infinite alternate; }
+  header, main, footer { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 24px; }
+  .hero { padding-top: 64px; text-align: center; }
   h1 {
-    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
     margin: 0;
     letter-spacing: 0.08em;
+    animation: titleIn 0.9s ease-out both;
+  }
+  h1 span {
+    display: inline-block;
+    animation: letterFloat 3s ease-in-out infinite;
+    text-shadow: 0 0 24px currentColor;
   }
   h1 span.purple { color: var(--purple); }
-  h1 span.cyan { color: var(--cyan); }
-  .tagline { color: var(--muted); margin: 12px auto 28px; max-width: 620px; line-height: 1.5; }
-  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  h1 span.cyan { color: var(--cyan); animation-delay: 0.35s; }
+  .tagline {
+    color: var(--muted);
+    margin: 14px auto 28px;
+    max-width: 620px;
+    line-height: 1.5;
+    animation: fadeUp 0.9s ease-out 0.25s both;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid #3c3166;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+    animation: fadeUp 0.8s ease-out both;
+  }
+  .badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  .buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.9s ease-out 0.4s both;
+  }
   a.button {
+    position: relative;
     display: inline-block;
     padding: 12px 20px;
     border-radius: 10px;
     text-decoration: none;
     font-weight: 600;
     color: #0b0a12;
-    background: linear-gradient(135deg, var(--purple), var(--cyan));
+    background: linear-gradient(135deg, var(--purple), var(--cyan), var(--purple));
+    background-size: 220% 220%;
+    animation: gradientShift 5s ease infinite;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
   }
+  a.button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+    animation: shine 3.5s ease-in-out infinite;
+  }
+  a.button:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 10px 28px rgba(155,109,255,0.38); }
   a.button.secondary {
     color: var(--text);
-    background: transparent;
+    background: #1a1729;
     border: 1px solid #4b3f7a;
+    animation: none;
   }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 32px; }
+  a.button.secondary::after { display: none; }
+  a.button.secondary:hover { border-color: var(--cyan); box-shadow: 0 10px 24px rgba(69,230,255,0.2); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 36px; }
   .card {
-    background: var(--panel);
+    background: rgba(21, 19, 33, 0.86);
     border: 1px solid #2b2544;
     border-radius: 14px;
     padding: 20px;
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
-  .card h2 { margin-top: 0; font-size: 1.1rem; }
+  .card.visible { opacity: 1; transform: translateY(0); }
+  .card:hover {
+    border-color: #5b4a9e;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 0 24px rgba(155, 109, 255, 0.12);
+    transform: translateY(-4px);
+  }
+  .card h2 { margin-top: 0; font-size: 1.1rem; color: #fff; }
   .card p, .card li { color: var(--muted); line-height: 1.5; }
-  .card a { color: var(--cyan); }
+  .card a { color: var(--cyan); transition: color 0.2s ease, text-shadow 0.2s ease; }
+  .card a:hover { color: #b9f6ff; text-shadow: 0 0 10px rgba(69,230,255,0.5); }
   .dl { list-style: none; padding: 0; margin: 12px 0 0; }
   .dl li { margin: 8px 0; }
   .dl a { font-weight: 600; }
@@ -68,18 +155,70 @@
   }
   .warn {
     border-color: #6b4a1f;
-    background: #1d160c;
+    background: rgba(29, 22, 12, 0.9);
   }
-  footer { color: var(--muted); font-size: 0.9rem; text-align: center; padding-bottom: 40px; }
+  .warn:hover { border-color: #b07a2e; }
+  footer {
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
+    padding-bottom: 40px;
+  }
+  footer a { color: var(--cyan); }
+  @keyframes titleIn {
+    from { opacity: 0; transform: translateY(-18px) scale(0.96); filter: blur(6px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes letterFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.75); }
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes shine {
+    0%, 60% { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
+  }
+  @keyframes drift1 {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(80px, 60px) scale(1.15); }
+  }
+  @keyframes drift2 {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(-70px, -50px) scale(1.1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001s !important;
+    }
+    .card { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div class="glow-orb orb-1" aria-hidden="true"></div>
+<div class="glow-orb orb-2" aria-hidden="true"></div>
+
 <header class="hero">
-  <h1><span class="purple">DB</span><span class="cyan">ROOT</span></h1>
-  <p class="tagline">Modded Singularity builds for Meta Quest 3 and Quest 3S, a DBroot boot animation, and an injectable DBroot Mod Menu for Gorilla Tag fan games.</p>
+  <div class="badge"><span class="dot"></span> dbroot · Quest builds · mod menu</div>
+  <h1><span class="purple">db</span><span class="cyan">root</span></h1>
+  <p class="tagline">Modded Singularity builds for Meta Quest 3 and Quest 3S, a dbroot boot animation, and an injectable dbroot Mod Menu for Gorilla Tag fan games.</p>
   <div class="buttons">
     <a class="button" href="Fexzploit.apk" download>Download Fexzploit.apk</a>
-    <a class="button secondary" href="DBrootModMenu.apk" download>Download DBroot Mod Menu</a>
+    <a class="button secondary" href="DBrootModMenu.apk" download>Download dbroot Mod Menu</a>
     <a class="button secondary" href="https://github.com/casefir/dbroot">View source on GitHub</a>
   </div>
 </header>
@@ -87,8 +226,8 @@
 <main>
   <section class="grid">
     <div class="card">
-      <h2>Fexzploit (DBroot)</h2>
-      <p>Based on Singularity-Fexz, with the app renamed to <strong>DBroot</strong> and a new DBroot boot animation.</p>
+      <h2>Fexzploit (dbroot)</h2>
+      <p>Based on Singularity-Fexz, with the app renamed to <strong>dbroot</strong> and a new dbroot boot animation.</p>
       <p>Package: <code>casefir.db.root</code><br>Version: 67<br>Target: Quest 3S build <code>4183210024500610</code></p>
       <ul class="dl">
         <li><a href="Fexzploit.apk" download>Fexzploit.apk</a></li>
@@ -99,13 +238,13 @@
     </div>
 
     <div class="card">
-      <h2>DBroot Mod Menu</h2>
+      <h2>dbroot Mod Menu</h2>
       <p>Injects a native mod menu into arm64 Unity IL2CPP Gorilla Tag fan games. Needs root (<code>su</code>).</p>
       <p>Mods: Speed Boost, Low Gravity, Freeze Time, FPS Unlock, Tag All (best effort).</p>
       <ul class="dl">
         <li><a href="DBrootModMenu.apk" download>DBrootModMenu.apk</a></li>
         <li><a href="DBrootModMenu.apk.idsig" download>DBrootModMenu.apk.idsig</a></li>
-        <li><a href="DBroot-sources.zip" download>DBroot-sources.zip</a></li>
+        <li><a href="DBroot-sources.zip" download>dbroot-sources.zip</a></li>
       </ul>
     </div>
 
@@ -137,7 +276,98 @@
 </main>
 
 <footer>
-  DBroot / Fexzploit by casefir · <a href="https://github.com/casefir/dbroot" style="color: var(--cyan);">github.com/casefir/dbroot</a>
+  dbroot / Fexzploit by casefir · <a href="https://github.com/casefir/dbroot">github.com/casefir/dbroot</a>
 </footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Reveal cards as they scroll into view.
+  var cards = document.querySelectorAll('.card');
+  if ('IntersectionObserver' in window && !reduce) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    cards.forEach(function (card) { observer.observe(card); });
+  } else {
+    cards.forEach(function (card) { card.classList.add('visible'); });
+  }
+
+  // Gentle particle field.
+  var canvas = document.getElementById('bg-canvas');
+  if (!canvas || reduce) return;
+  var ctx = canvas.getContext('2d');
+  var particles = [];
+  var w, h;
+
+  function resize() {
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * ratio;
+    canvas.height = h * ratio;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    var count = Math.max(24, Math.min(70, Math.floor(w * h / 18000)));
+    particles = [];
+    for (var i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1 + Math.random() * 2,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        c: Math.random() > 0.5 ? '155,109,255' : '69,230,255'
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < -10) p.x = w + 10;
+      if (p.x > w + 10) p.x = -10;
+      if (p.y < -10) p.y = h + 10;
+      if (p.y > h + 10) p.y = -10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + p.c + ',0.55)';
+      ctx.shadowColor = 'rgba(' + p.c + ',0.8)';
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      for (var j = i + 1; j < particles.length; j++) {
+        var q = particles[j];
+        var dx = p.x - q.x;
+        var dy = p.y - q.y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 110) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = 'rgba(140,120,220,' + (0.14 * (1 - d / 110)) + ')';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+})();
+</script>
 </body>
 </html>

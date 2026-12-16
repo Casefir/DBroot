@@ -135,10 +135,11 @@
     border-radius: 14px;
     padding: 20px;
     backdrop-filter: blur(6px);
-    opacity: 0;
-    transform: translateY(22px);
+    opacity: 1;
+    transform: translateY(0);
     transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
+  .js-reveal .card { opacity: 0; transform: translateY(22px); }
   .card.visible { opacity: 1; transform: translateY(0); }
   .card:hover {
     border-color: #5b4a9e;
@@ -174,9 +175,7 @@
 
   /* Custom cursor */
   @media (hover: hover) and (pointer: fine) {
-    *, *::before, *::after {
-      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 2L4 25L10 19L15 29L19 27L14 17L23 17Z' fill='%239b6dff' stroke='%2345e6ff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
-    }
+    body.has-custom-cursor, body.has-custom-cursor * { cursor: none; }
     .cursor-dot, .cursor-ring {
       position: fixed;
       top: 0;
@@ -380,6 +379,7 @@
   // Reveal cards as they scroll into view.
   var cards = document.querySelectorAll('.card');
   if ('IntersectionObserver' in window && !reduce) {
+    document.body.classList.add('js-reveal');
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -398,6 +398,7 @@
   var ring = document.getElementById('cursor-ring');
   var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (dot && ring && finePointer) {
+    document.body.classList.add('has-custom-cursor');
     var mx = window.innerWidth / 2, my = window.innerHeight / 2;
     var rx = mx, ry = my;
     window.addEventListener('pointermove', function (e) {

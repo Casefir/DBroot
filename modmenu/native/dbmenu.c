@@ -833,6 +833,8 @@ static void render_menu(int vw, int vh)
               0.82f, 0.86f, 1.0f, 0.95f);
     draw_text(px + 22.0f * s, footerY + 22.0f * s, fts,
               g_il2cpp_ok ? "IL2CPP: CONNECTED" : "IL2CPP: NOT FOUND", 0.62f, 0.72f, 0.95f, 0.95f);
+    draw_text(px + 22.0f * s, footerY + 42.0f * s, 0.8f * s,
+              "SITE: casefir.github.io/DBroot", 1.0f, 0.42f, 0.11f, 0.95f);
 
     /* save / set GL state */
     GLboolean hadBlend = p_glIsEnabled(GL_BLEND);

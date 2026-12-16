@@ -6,7 +6,7 @@ Modded Singularity builds for Meta Quest 3 and Quest 3S, plus an injectable DBro
 
 - `Singularity.apk` — original, unmodified APK (v1.0.12, version code 66).
 - `Singularity-Fexz.apk` — previous Fexz build (aligned and signed, app called "DBroot by casefir").
-- `Fexzploit.apk` — new DBroot build for Quest 3S build `4183210024500610`. Package ID `casefir.db.root`, version code 67, version name `Fexzploit`, app label **DBroot**.
+- `Fexzploit.apk` — DBroot build for Quest 3S build `4183210024500610`. Package ID `casefir.db.root`, version code 67, version name `Fexzploit`, app label **DBroot**. Includes a card that opens the GitHub Pages site `https://casefir.github.io/DBroot/`.
 - `DBrootModMenu.apk` — injectable mod menu app for Gorilla Tag fan games. Package ID `casefir.db.modmenu`, app label **DBroot Mod Menu**.
 - `modmenu/` — mod menu source and build:
   - `modmenu/native/dbmenu.c` — injected native menu (IL2CPP mods + GLES2 menu + `eglSwapBuffers` hook).
@@ -21,7 +21,7 @@ Modded Singularity builds for Meta Quest 3 and Quest 3S, plus an injectable DBro
 
 - Based on Singularity-Fexz, rebuilt from the decompiled tree, zipaligned, and signed.
 - App label changed from "DBroot by casefir" to **DBroot** (manifest label and in-app header).
-- New **DBroot boot animation**: `assets/bootanimation/dbroot.glb` replaces `fexz.glb`. It has purple "DB" and cyan "ROOT" 3D text with the same pulse animation as the Fexz animation. The boot animation option/preference was renamed from `FEXZ` to `DBROOT` and is the default. The fallback boot asset is `bootanimation/dbroot.glb`.
+- New **DBroot boot animation**: `assets/bootanimation/dbroot.glb` replaces `fexz.glb`. It has purple "DB" and cyan "ROOT" 3D text with the same pulse animation as the Fexz animation. The boot animation option/preference is `DBROOT` and is the default. The fallback boot asset is `bootanimation/dbroot.glb`.
 - **Quest 3S routing fixed:** in the Fexz APK, `4183210024500610` was never sent to `cve52910_v210` because the `>= 4183210022500610` branch returned first. In `Fexzploit.apk`, `4183210024500610` is checked first and maps to `cve52910_v210`; other `418321...` builds map to `lantern_v210`.
 - **Signature check updated:** the expected certificate SHA-256 is now `9041217c1ecde5f2e9d4b76302627c4514dc4c853bedf8f269902280a53fb43c` (`CN=DBroot, OU=Fexzploit, O=DBroot, C=US`), matching this build's signing key.
 - The Fexz card ("Newer Exploits made by Fexz") is kept.
@@ -47,6 +47,8 @@ Modded Singularity builds for Meta Quest 3 and Quest 3S, plus an injectable DBro
    - Camera mod file format: simple `key=value` text or JSON with `on`, `fov`, `x`, `y`, `z` (also accepts `cam_on`, `cam_fov`, `cam_x`, `cam_y`, `cam_z`). See `modmenu/camera-mod-example.txt`.
 4. Tap **INJECT MOD MENU**. The app extracts `libdbmenu.so`, `dbinject`, and `dbinput` to `/data/local/tmp/dbroot`, writes the config and input files into the game's private files directory, restarts the game, attaches to its process with `dbinject`, calls `dlopen()` on `libdbmenu.so`, and starts `dbinput`.
 5. **REMOVE** stops `dbinput` and closes the game; the next launch has no menu.
+
+The app has an **Open DBroot site** button that opens `https://casefir.github.io/DBroot/` in the headset browser. The in-game menu footer shows the site URL too.
 
 In-game controls (from the controller through `dbinput`):
 - Stick up/down: change row. Stick left/right: adjust value/toggle.

@@ -103,6 +103,18 @@ public class MainActivity extends Activity {
         sub.setPadding(0, dp(4), 0, dp(14));
         root.addView(sub);
 
+        Button siteBtn = button("Open DBroot site (casefir.github.io/DBroot)", Color.rgb(45, 40, 72));
+        siteBtn.setOnClickListener(v -> {
+            try {
+                Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse("https://casefir.github.io/DBroot/"));
+                browser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(browser);
+            } catch (Exception e) {
+                setStatus("Could not open site: " + e);
+            }
+        });
+        root.addView(siteBtn);
+
         root.addView(label("1. Select game", 18, CYAN, true));
         selectionText = label("No game selected", 14, TEXT, false);
         selectionText.setPadding(0, dp(4), 0, dp(6));

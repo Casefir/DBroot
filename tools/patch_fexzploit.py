@@ -263,4 +263,159 @@ if os.path.isdir(dup):
     import shutil
     shutil.rmtree(dup)
 
+# 6. Add a DBroot website card that opens the GitHub Pages site
+site_content = '''.class public final Lfexz/DbrootSiteContent;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lmc0;
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final g(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 3
+
+    check-cast p1, Led0;
+
+    check-cast p2, Ljava/lang/Integer;
+
+    invoke-virtual {p2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    invoke-virtual {p2}, Ljava/lang/Integer;->intValue()I
+
+    move-result v0
+
+    or-int/lit8 v1, v0, 0x1
+
+    invoke-static {v1}, Lly;->U(I)I
+
+    move-result v1
+
+    const-string v2, "DBroot Website"
+
+    const-string v0, "Tap to open casefir.github.io/DBroot"
+
+    sget-object p0, Lel0;->f:Lvr;
+
+    invoke-static {v2, v0, p0, p1, v1}, Lbi;->a(Ljava/lang/String;Ljava/lang/String;Lvr;Led0;I)V
+
+    sget-object p0, Lz92;->a:Lz92;
+
+    return-object p0
+.end method
+'''
+
+site_click = '''.class public final Lfexz/DbrootSiteClick;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lxb0;
+
+
+# instance fields
+.field public final synthetic e:Landroid/content/Context;
+
+
+# direct methods
+.method public constructor <init>(Landroid/content/Context;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lfexz/DbrootSiteClick;->e:Landroid/content/Context;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a()Ljava/lang/Object;
+    .locals 4
+
+    new-instance v0, Landroid/content/Intent;
+
+    const-string v1, "android.intent.action.VIEW"
+
+    const-string v2, "https://casefir.github.io/DBroot/"
+
+    invoke-static {v2}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object v2
+
+    invoke-direct {v0, v1, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+
+    const/high16 v1, 0x10000000
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+
+    iget-object v1, p0, Lfexz/DbrootSiteClick;->e:Landroid/content/Context;
+
+    invoke-virtual {v1, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+
+    sget-object v0, Lz92;->a:Lz92;
+
+    return-object v0
+.end method
+'''
+
+fexz_dir = os.path.join(ROOT, 'smali/fexz')
+os.makedirs(fexz_dir, exist_ok=True)
+write(os.path.join(fexz_dir, 'DbrootSiteContent.smali'), site_content)
+write(os.path.join(fexz_dir, 'DbrootSiteClick.smali'), site_click)
+
+tfp = os.path.join(ROOT, 'smali/tf.smali')
+tf = read(tfp)
+if 'Lfexz/DbrootSiteContent;' not in tf:
+    anchor = '    move-object/from16 v8, v13\n\n    .line 875\n'
+    if anchor not in tf:
+        raise SystemExit('tf.smali site card anchor not found')
+    site_block = '''    move-object/from16 v8, v13
+
+    move-object/from16 v13, v8
+
+    new-instance v5, Lfexz/DbrootSiteContent;
+
+    invoke-direct {v5}, Lfexz/DbrootSiteContent;-><init>()V
+
+    const v2, 0x13572469
+
+    invoke-static {v2, v5, v6}, Lup;->O(ILuc0;Led0;)Lvr;
+
+    move-result-object v5
+
+    new-instance v0, Lfexz/DbrootSiteClick;
+
+    invoke-direct {v0, v11}, Lfexz/DbrootSiteClick;-><init>(Landroid/content/Context;)V
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x1
+
+    const/4 v3, 0x0
+
+    const/4 v4, 0x0
+
+    const v7, 0x180000
+
+    const/16 v8, 0x3a
+
+    invoke-static/range {v0 .. v8}, Lmy;->e(Lxb0;Loy0;ZLxf0;Llq1;Lmc0;Led0;II)V
+
+    move-object/from16 v8, v13
+
+    .line 875
+'''
+    tf = tf.replace(anchor, site_block, 1)
+    write(tfp, tf)
+
 print('patched', ROOT, 'cert', CERT_SHA256)

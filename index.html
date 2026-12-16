@@ -46,6 +46,7 @@
   #enter:hover .en-txt, #enter:focus-visible .en-txt { color: var(--accent); animation: none; }
   @keyframes en-blink { 50% { opacity: .55; } }
 
+  #world { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   #trail-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 110; pointer-events: none; image-rendering: pixelated; }
   .cursor-pixel { position: fixed; top: 0; left: 0; width: 4px; height: 4px; background: transparent; pointer-events: none; z-index: 115; display: none; will-change: transform; image-rendering: pixelated; }
   body.has-custom-cursor .cursor-pixel { display: block; }
@@ -123,7 +124,15 @@
   @keyframes nudge { 50% { transform: translateY(5px); } }
 
   /* flow sections */
-  .flow { padding: 14vh clamp(18px, 6vw, 110px) 10vh; }
+  .flow { padding: 14vh clamp(18px, 6vw, 110px) 10vh; position: relative; }
+  .flow.roles-zone { min-height: 135vh; }
+
+  /* scroll-driven animation */
+  .js-anim .reveal { opacity: 0; transform: translateY(60px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+  .js-anim .reveal.on { opacity: 1; transform: none; }
+  .wipe { background-image: linear-gradient(90deg, var(--fg) calc(var(--p, 0) * 1%), color-mix(in srgb, var(--fg) 13%, var(--bg)) calc(var(--p, 0) * 1%)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .wipe.accent { background-image: linear-gradient(90deg, var(--accent) calc(var(--p, 0) * 1%), color-mix(in srgb, var(--fg) 15%, var(--bg)) calc(var(--p, 0) * 1%)); }
+  .tag.wipe-text { background-image: linear-gradient(90deg, var(--soft) calc(var(--p, 0) * 1%), color-mix(in srgb, var(--fg) 16%, var(--bg)) calc(var(--p, 0) * 1%)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .label { color: var(--dim); font-size: 12px; margin-bottom: 16px; }
   .label::before { content: "// "; color: var(--accent); }
   .roles { list-style: none; text-align: left; display: inline-block; }
@@ -200,8 +209,7 @@
   document.documentElement.classList.add('entering');
 </script>
 <div id="enter" role="button" tabindex="0" aria-label="Enter the realm"><p class="en-txt">Enter the realm</p></div>
-<canvas id="trail-canvas" aria-hidden="true"></canvas>
-<div class="cursor-pixel" id="cursor-dot" aria-hidden="true"></div>
+<canvas id="world" aria-hidden="true"></canvas>
 
 <nav class="dv-nav">
   <a class="me" href="#cover">DB<span>root</span></a>
@@ -254,7 +262,7 @@
     <div class="hint">scroll <b>v</b></div>
   </section>
 
-  <section class="flow" id="fez" data-name="fexzploit">
+  <section class="flow roles-zone" id="fez" data-name="fexzploit">
     <div class="label">01 / fexzploit</div>
     <ul class="roles">
       <small>DBroot build</small>
@@ -262,13 +270,13 @@
       <li><span>Renamed to DBroot</span></li>
       <li><span>DBroot boot animation</span></li>
     </ul>
-    <p class="tag">Modded Singularity builds for Meta Quest 3 and Quest 3S, a DBroot boot animation, and an injectable DBroot Mod Menu for Gorilla Tag fan games.</p>
-    <div class="stats">
+    <p class="tag wipe-text">Modded Singularity builds for Meta Quest 3 and Quest 3S, a DBroot boot animation, and an injectable DBroot Mod Menu for Gorilla Tag fan games.</p>
+    <div class="stats reveal">
       <div><b>67</b><span>version code</span></div>
       <div><b>4183210024500610</b><span>quest 3s target</span></div>
       <div><b class="live">experimental</b><span>crash-only trigger on this build</span></div>
     </div>
-    <dl class="facts">
+    <dl class="facts reveal">
       <div><dt>package</dt><dd><code>casefir.db.root</code></dd></div>
       <div><dt>app label</dt><dd>DBroot</dd></div>
       <div><dt>version name</dt><dd>Fexzploit</dd></div>
@@ -278,7 +286,7 @@
     </dl>
   </section>
 
-  <section class="flow" id="modmenu" data-name="mod menu">
+  <section class="flow roles-zone" id="modmenu" data-name="mod menu">
     <div class="label">02 / mod menu</div>
     <ul class="roles">
       <small>injectable menu</small>
@@ -286,13 +294,13 @@
       <li><span>Long Arms</span></li>
       <li><span>Camera Mod (importable)</span></li>
     </ul>
-    <p class="tag">Injects a native mod menu into arm64 Unity IL2CPP Gorilla Tag fan games. Needs root (<code>su</code>). Import camera presets from a file in the DBroot Mod Menu app.</p>
-    <div class="stats">
+    <p class="tag wipe-text">Injects a native mod menu into arm64 Unity IL2CPP Gorilla Tag fan games. Needs root (<code>su</code>). Import camera presets from a file in the DBroot Mod Menu app.</p>
+    <div class="stats reveal">
       <div><b>7</b><span>mods in menu</span></div>
       <div><b>arm64</b><span>il2cpp / gles2</span></div>
       <div><b class="live">importable</b><span>camera mod file</span></div>
     </div>
-    <dl class="facts">
+    <dl class="facts reveal">
       <div><dt>mods</dt><dd>Speed Boost, Low Gravity, Freeze Time, FPS Unlock, Tag All (best effort), Long Arms, Camera Mod</dd></div>
       <div><dt>long arms</dt><dd>1x to 5x arm length slider. Scales arm/hand transforms on the player rig.</dd></div>
       <div><dt>camera mod</dt><dd>FOV slider + camera offset from an imported file (<code>on</code>, <code>fov</code>, <code>x</code>, <code>y</code>, <code>z</code>).</dd></div>
@@ -303,13 +311,13 @@
 
   <section class="flow" id="source" data-name="open source">
     <div class="label">03 / open source</div>
-    <pre class="big accent" aria-label="Open Source"> ██████  ██████  ███████ ███    ██     ███████  ██████  ██    ██ ██████  ██████  ███████
+    <pre class="big accent wipe" aria-label="Open Source"> ██████  ██████  ███████ ███    ██     ███████  ██████  ██    ██ ██████  ██████  ███████
 ██    ██ ██   ██ ██      ████   ██     ██      ██    ██ ██    ██ ██   ██ ██   ██ ██
 ██    ██ ██████  █████   ██ ██  ██     ███████ ██    ██ ██    ██ ██████  ██████  █████
 ██    ██ ██      ██      ██  ██ ██          ██ ██    ██ ██    ██ ██   ██ ██   ██ ██
  ██████  ██      ███████ ██   ████     ███████  ██████   ██████  ██   ██ ██   ██ ███████</pre>
-    <p class="tag">All source code is public on GitHub. Build files, tools and mod menu code.</p>
-    <div class="links">
+    <p class="tag wipe-text">All source code is public on GitHub. Build files, tools and mod menu code.</p>
+    <div class="links reveal">
       <a href="https://github.com/casefir/dbroot" target="_blank" rel="noopener">GitHub repository <span>github.com/Casefir/DBroot ↗</span></a>
       <a href="https://github.com/casefir/dbroot/blob/main/README.md" target="_blank" rel="noopener">README.md <span>docs</span></a>
       <a href="DBroot-sources.zip">DBroot-sources.zip <span>source archive</span></a>
@@ -323,7 +331,7 @@
 
   <section class="flow" id="downloads" data-name="downloads">
     <div class="label">04 / downloads</div>
-    <div class="proj">
+    <div class="proj reveal">
       <pre class="frame" data-seed="1337" aria-hidden="true"></pre>
       <div class="info">
         <span class="kind">01 / apk</span>
@@ -332,7 +340,7 @@
         <span class="stat">package casefir.db.root · version 67</span>
       </div>
     </div>
-    <div class="proj">
+    <div class="proj reveal">
       <pre class="frame" data-seed="52910" aria-hidden="true"></pre>
       <div class="info">
         <span class="kind">02 / apk</span>
@@ -341,22 +349,22 @@
         <span class="stat">package casefir.db.modmenu · arm64</span>
       </div>
     </div>
-    <div class="links">
+    <div class="links reveal">
       <a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">All downloads on Releases <span>github.com/casefir/dbroot/releases ↗</span></a>
     </div>
-    <div class="warnbox">
+    <div class="warnbox reveal">
       <b>Warning:</b> No Quest headset or Gorilla Tag fan game was available for testing. Rooting, the crash trigger, the boot animation, mod menu injection, Long Arms, Camera Mod, and other in-game mods are not verified on a device. The crash trigger can panic and reboot the headset.
     </div>
   </section>
 
   <section class="flow end" id="contact" data-name="contact">
     <div class="label">05 / end</div>
-    <pre class="big" aria-label="DBroot"> ____   ____   _ __    ___    ___    _
+    <pre class="big wipe" aria-label="DBroot"> ____   ____   _ __    ___    ___    _
 |  _ \ | __ ) | '__|  / _ \  / _ \ | |_
 | | | ||  _ \ | |    | | | || | | || __|
 | |_| || |_) ||_|    | (_) || (_) || |_
 |____/ |____/         \___/  \___/  \__|</pre>
-    <div class="links">
+    <div class="links reveal">
       <a href="https://github.com/casefir/dbroot" target="_blank" rel="noopener">GitHub <span>github.com/casefir/dbroot ↗</span></a>
       <a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">Releases <span>downloads ↗</span></a>
       <a href="https://stripes.lol/fexz" target="_blank" rel="noopener">stripes.lol/fexz <span>↗</span></a>
@@ -396,91 +404,34 @@
     });
   }
 
-  /* ---------- pixel cursor + pixel trail ---------- */
-  var dot = document.getElementById('cursor-dot');
-  var trailCanvas = document.getElementById('trail-canvas');
+  /* ---------- stripe-style ASCII pointer state ---------- */
   var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  if (dot && finePointer) {
-    var CELL = 4;
-    var arrow = [
-      "X       ",
-      "XX      ",
-      "XXX     ",
-      "XXXX    ",
-      "XXXXX   ",
-      "XXXXXX  ",
-      "XXXXXXX ",
-      "XXXX    ",
-      "XX XX   ",
-      "X  XX   ",
-      "    XX  ",
-      "    XXX "
-    ];
-    var shadows = [];
-    var cellIndex = 0;
-    for (var r = 0; r < arrow.length; r++) {
-      for (var c = 0; c < arrow[r].length; c++) {
-        if (arrow[r][c] === 'X') {
-          var shade = (cellIndex % 4 === 0) ? '#e9e9e4' : '#ff6a1c';
-          shadows.push((c * CELL) + 'px ' + (r * CELL) + 'px 0 0 ' + shade);
-          cellIndex++;
-        }
-      }
-    }
-    dot.style.boxShadow = shadows.join(',');
-    document.body.classList.add('has-custom-cursor');
-  }
-
-  var tctx = trailCanvas ? trailCanvas.getContext('2d') : null;
-  var tw = 0, th = 0;
-  var parts = [];
-  var lastX = null, lastY = null;
-
-  function sizeTrail() {
-    if (!trailCanvas || !tctx) return;
-    var ratio = Math.min(window.devicePixelRatio || 1, 2);
-    tw = window.innerWidth;
-    th = window.innerHeight;
-    trailCanvas.width = Math.floor(tw * ratio);
-    trailCanvas.height = Math.floor(th * ratio);
-    trailCanvas.style.width = tw + 'px';
-    trailCanvas.style.height = th + 'px';
-    tctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    tctx.imageSmoothingEnabled = false;
-  }
-  function snap(v) { return Math.floor(v / 4) * 4; }
+  if (finePointer) document.body.classList.add('has-custom-cursor');
+  var ptr = { cx: -99, cy: -99, trail: [], waves: [] };
+  var CW = 8.6, FS = 15, cols = 0, rows = 0;
 
   window.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'touch') return;
-    var px = snap(e.clientX), py = snap(e.clientY);
-    if (dot && finePointer) dot.style.transform = 'translate3d(' + px + 'px, ' + py + 'px, 0)';
-    if (!tctx) return;
-    if (lastX === null || Math.abs(e.clientX - lastX) >= 3 || Math.abs(e.clientY - lastY) >= 3) {
-      parts.push({ x: px, y: py, life: 1, white: parts.length % 4 === 0 });
-      lastX = e.clientX;
-      lastY = e.clientY;
-      if (parts.length > 160) parts.shift();
+    if (e.pointerType === 'touch' || !cols || !rows) return;
+    var nx = e.clientX / CW, ny = e.clientY / FS;
+    var lx = ptr.cx, ly = ptr.cy;
+    var cxf = CW / FS;
+    var dist = Math.hypot((nx - lx) * cxf, ny - ly);
+    if (lx < -50 || dist > 0.9) {
+      var now = performance.now() / 1000;
+      var n = lx < -50 ? 1 : Math.min(8, Math.ceil(dist / 1.6));
+      for (var i = 1; i <= n; i++) {
+        ptr.trail.push({ x: lx < -50 ? nx : lx + (nx - lx) * i / n, y: lx < -50 ? ny : ly + (ny - ly) * i / n, t: now });
+      }
+      if (ptr.trail.length > 90) ptr.trail.splice(0, ptr.trail.length - 90);
+      ptr.cx = nx; ptr.cy = ny;
     }
   }, { passive: true });
-
-  function drawTrail() {
-    if (!tctx) return;
-    tctx.clearRect(0, 0, tw, th);
-    for (var i = parts.length - 1; i >= 0; i--) {
-      var p = parts[i];
-      p.life -= 0.03;
-      if (p.life <= 0) { parts.splice(i, 1); continue; }
-      var size = p.life > 0.7 ? 8 : 4;
-      var a = Math.max(0, Math.min(1, p.life)) * 0.8;
-      tctx.fillStyle = p.white ? 'rgba(233,233,228,' + a + ')' : 'rgba(255,106,28,' + a + ')';
-      tctx.fillRect(p.x, p.y, size, size);
-    }
-    requestAnimationFrame(drawTrail);
-  }
-  window.addEventListener('resize', sizeTrail);
-  sizeTrail();
-  if (tctx) drawTrail();
+  document.documentElement.addEventListener('pointerleave', function () { ptr.cx = ptr.cy = -99; });
+  window.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || !cols || !rows) return;
+    ptr.waves.push({ x: e.clientX / CW, y: e.clientY / FS, t: performance.now() / 1000 });
+    if (ptr.waves.length > 4) ptr.waves.shift();
+  });
 
   /* ---------- ASCII VR headset animation ---------- */
   var vrPre = document.getElementById('vr-ascii');
@@ -618,6 +569,207 @@
     }
   }
 
+  /* ---------- ASCII world: dim rain + decoding lens cursor + slash trail + click ring ---------- */
+  var world = document.getElementById('world');
+  if (world) {
+    var wctx = world.getContext('2d');
+    var ww = 0, wh = 0;
+    var glyphs = '0123456789ABCDEF{}[]<>/\\|_-+=#@';
+    var decoded = '01<>/#@+*=-_{}[]ABCDEF';
+    var drops = [];
+    var glow = new Float32Array(1);
+    var lastWorld = 0;
+
+    function sizeWorld() {
+      var ratio = Math.min(window.devicePixelRatio || 1, 2);
+      ww = window.innerWidth;
+      wh = window.innerHeight;
+      world.width = Math.floor(ww * ratio);
+      world.height = Math.floor(wh * ratio);
+      world.style.width = ww + 'px';
+      world.style.height = wh + 'px';
+      wctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      FS = ww > 760 ? 15 : 12;
+      wctx.font = FS + 'px "JetBrains Mono", Consolas, monospace';
+      wctx.textBaseline = 'top';
+      CW = wctx.measureText('M').width || 8.6;
+      cols = Math.ceil(ww / CW) + 1;
+      rows = Math.ceil(wh / FS) + 1;
+      glow = new Float32Array(cols * rows);
+      var count = Math.max(40, Math.min(120, Math.floor(ww * wh / 17000)));
+      drops = [];
+      for (var i = 0; i < count; i++) {
+        drops.push({
+          x: Math.floor(Math.random() * cols) * CW,
+          y: Math.random() * wh,
+          speed: 0.25 + Math.random() * 0.6,
+          ch: glyphs[Math.floor(Math.random() * glyphs.length)],
+          hot: i % 7 === 0,
+          flick: Math.random() * 100
+        });
+      }
+    }
+
+    function stamp(px, py, r, k) {
+      var cxf = CW / FS;
+      var x0 = Math.max(0, Math.floor(px - r / cxf));
+      var x1 = Math.min(cols - 1, Math.ceil(px + r / cxf));
+      var y0 = Math.max(0, Math.floor(py - r));
+      var y1 = Math.min(rows - 1, Math.ceil(py + r));
+      for (var y = y0; y <= y1; y++) {
+        for (var x = x0; x <= x1; x++) {
+          var g = (1 - Math.hypot((x - px) * cxf, y - py) / r) * k;
+          var idx = y * cols + x;
+          if (g > glow[idx]) glow[idx] = g;
+        }
+      }
+    }
+
+    function buildGlow(t) {
+      if (glow.length !== cols * rows) glow = new Float32Array(cols * rows);
+      else glow.fill(0);
+      while (ptr.trail.length && t - ptr.trail[0].t > 0.9) ptr.trail.shift();
+      for (var i = 0; i < ptr.trail.length; i++) {
+        var q = ptr.trail[i];
+        stamp(q.x, q.y, 2.6, (1 - (t - q.t) / 0.9) * 0.62);
+      }
+      if (ptr.cx > -50) stamp(ptr.cx, ptr.cy, 6.5, 1);
+      while (ptr.waves.length && t - ptr.waves[0].t > 1.1) ptr.waves.shift();
+      var cxf = CW / FS;
+      for (var w = 0; w < ptr.waves.length; w++) {
+        var wv = ptr.waves[w];
+        var age = t - wv.t;
+        var rad = age * 26;
+        var fade = Math.max(0, 1 - age / 1.1);
+        var x0 = Math.max(0, Math.floor(wv.x - rad / cxf - 2));
+        var x1 = Math.min(cols - 1, Math.ceil(wv.x + rad / cxf + 2));
+        var y0 = Math.max(0, Math.floor(wv.y - rad - 2));
+        var y1 = Math.min(rows - 1, Math.ceil(wv.y + rad + 2));
+        for (var yy = y0; yy <= y1; yy++) {
+          for (var xx = x0; xx <= x1; xx++) {
+            var d = Math.hypot((xx - wv.x) * cxf, yy - wv.y);
+            var g = (1 - Math.abs(d - rad) / 1.8) * fade * 0.95;
+            var wi = yy * cols + xx;
+            if (g > 0 && g > glow[wi]) glow[wi] = g;
+          }
+        }
+      }
+    }
+
+    function drawWorld(now) {
+      if (!lastWorld || now - lastWorld >= 33) {
+        lastWorld = now;
+        wctx.clearRect(0, 0, ww, wh);
+        wctx.font = FS + 'px "JetBrains Mono", Consolas, monospace';
+        wctx.textBaseline = 'top';
+        if (!reduce) {
+          for (var i = 0; i < drops.length; i++) {
+            var d = drops[i];
+            d.y += d.speed;
+            if (d.y > wh + FS) {
+              d.y = -FS;
+              d.x = Math.floor(Math.random() * cols) * CW;
+              d.ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+            }
+            if ((now + d.flick * 1000) % 4000 < 60) d.ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+            wctx.fillStyle = d.hot ? 'rgba(255,106,28,0.18)' : 'rgba(233,233,228,0.08)';
+            wctx.fillText(d.ch, d.x, d.y);
+          }
+        }
+        var t = now / 1000;
+        if (finePointer) buildGlow(t);
+        for (var y = 0; y < rows; y++) {
+          for (var x = 0; x < cols; x++) {
+            var gv = glow[y * cols + x];
+            if (gv <= 0.04) continue;
+            if (gv > 0.7) wctx.fillStyle = 'rgba(255,106,28,' + Math.min(1, 0.55 + gv * 0.45).toFixed(3) + ')';
+            else if (gv > 0.4) wctx.fillStyle = 'rgba(233,233,228,' + Math.min(1, 0.3 + gv * 0.6).toFixed(3) + ')';
+            else wctx.fillStyle = 'rgba(255,106,28,' + (gv * 0.85).toFixed(3) + ')';
+            var ci = (x * 73 + y * 151 + Math.floor(t * 8) + (x ^ y)) % decoded.length;
+            if (ci < 0) ci += decoded.length;
+            var ch = gv > 0.55 ? decoded[(x + y + Math.floor(t * 14)) % decoded.length] : decoded[ci];
+            wctx.fillText(ch, x * CW, y * FS);
+          }
+        }
+        // fading slash trail
+        if (finePointer) {
+          for (var ti = 0; ti < ptr.trail.length; ti++) {
+            var q = ptr.trail[ti];
+            var a = (1 - (t - q.t) / 0.9) * 0.8;
+            if (a <= 0) continue;
+            wctx.fillStyle = 'rgba(255,106,28,' + a.toFixed(3) + ')';
+            wctx.fillText('/', Math.floor(q.x) * CW, Math.floor(q.y) * FS);
+          }
+          if (ptr.cx > -50) {
+            wctx.fillStyle = '#ff6a1c';
+            wctx.fillText('@', Math.floor(ptr.cx) * CW, Math.floor(ptr.cy) * FS);
+          }
+        }
+      }
+      if (!reduce) requestAnimationFrame(drawWorld);
+    }
+
+    window.addEventListener('resize', sizeWorld);
+    sizeWorld();
+    requestAnimationFrame(drawWorld);
+  }
+
+  /* ---------- scroll-driven lighting ---------- */
+  document.body.classList.add('js-anim');
+  var wipeEls = Array.prototype.slice.call(document.querySelectorAll('.wipe, .wipe-text'));
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var roleLists = Array.prototype.slice.call(document.querySelectorAll('.roles'));
+  var coverBits = ['.hello', '.dv-badges', '.vr-wrap', '.hint'].map(function (sel) {
+    return document.getElementById('cover') ? document.getElementById('cover').querySelector(sel) : null;
+  }).filter(Boolean);
+
+  function updateScrollAnim() {
+    var vh = window.innerHeight || 1;
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+
+    coverBits.forEach(function (el) {
+      var f = Math.max(0, 1 - y / (vh * 0.75));
+      el.style.opacity = f.toFixed(3);
+      el.style.transform = 'translateY(' + (y * 0.12).toFixed(1) + 'px)';
+    });
+
+    roleLists.forEach(function (ul) {
+      var lis = ul.querySelectorAll('li');
+      var r = ul.getBoundingClientRect();
+      var start = vh * 0.82, end = vh * 0.22;
+      var p = (start - r.top) / (start - end);
+      p = Math.max(0, Math.min(1, p));
+      var lit = Math.floor(p * (lis.length + 0.4));
+      for (var i = 0; i < lis.length; i++) lis[i].classList.toggle('lit', i < lit);
+    });
+
+    wipeEls.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      var start = vh * 0.95, end = vh * 0.45;
+      var p = (start - r.top) / (start - end);
+      p = Math.max(0, Math.min(1, p));
+      el.style.setProperty('--p', (p * 100).toFixed(1));
+    });
+
+    revealEls.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < vh * 0.9 && r.bottom > -vh * 0.1) el.classList.add('on');
+      else if (r.top > vh) el.classList.remove('on');
+    });
+  }
+  var animQueued = false;
+  function queueAnim() {
+    if (animQueued) return;
+    animQueued = true;
+    requestAnimationFrame(function () {
+      animQueued = false;
+      updateScrollAnim();
+    });
+  }
+  window.addEventListener('scroll', queueAnim, { passive: true });
+  window.addEventListener('resize', queueAnim);
+  updateScrollAnim();
+
   /* ---------- scroll meter + rail ---------- */
   var pctEl = document.getElementById('pct');
   var snameEl = document.getElementById('sname');
@@ -642,6 +794,7 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   onScroll();
+  updateScrollAnim();
 
   /* ---------- shuffled music, ON by default ---------- */
   var audio = document.getElementById('bg-audio');

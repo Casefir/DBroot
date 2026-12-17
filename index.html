@@ -112,7 +112,7 @@
   .hello { font-size: clamp(34px, 7vw, 78px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
   .hello .cur { display: inline-block; width: .55em; height: .95em; background: var(--accent); vertical-align: -0.08em; margin-left: 4px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .hero-logo { display: block; margin: 18px auto 0; width: min(86vw, 520px); height: auto; filter: drop-shadow(0 0 18px rgba(255, 106, 28, 0.22)); }
+  .hero-logo { display: none; }
   .dv-badges { margin-top: 10px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .dv-badge { font-size: 11px; color: var(--dim); padding: 0 6px; }
   .dv-badge::before { content: "["; color: var(--accent); }
@@ -183,15 +183,16 @@
   .dv-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 60px; padding-bottom: 60px; color: var(--dim); font-size: 12px; }
   .dv-foot a:hover { color: var(--fg); }
   .end { padding-top: 8vh; }
-  .dv-made { position: fixed; z-index: 25; bottom: 18px; right: 20px; font-size: 11px; background: var(--bg); padding: 0 6px; color: var(--dim); }
-  .dv-made b { font-weight: 400; color: var(--accent); }
+  .dv-made { position: fixed; z-index: 25; bottom: 14px; right: 18px; display: block; width: 140px; background: var(--bg); padding: 4px; opacity: .88; transition: opacity .2s; }
+  .dv-made:hover { opacity: 1; }
+  .dv-made img { display: block; width: 100%; height: auto; }
 
   @media (max-width: 760px) {
     .dv-nav { flex-direction: row; gap: 10px; top: 12px; left: 12px; right: 12px; align-items: baseline; flex-wrap: wrap; }
     .dv-nav .me { margin: 0; }
     #rail { display: none; }
     #meter { left: 12px; bottom: 10px; }
-    .dv-made { right: 12px; bottom: 10px; }
+    .dv-made { right: 10px; bottom: 8px; width: 92px; }
     .dv-dock { top: auto; bottom: 44px; left: 12px; right: auto; height: 32px; gap: 8px; padding-right: 10px; }
     .dv-vol { display: none; }
     .dv-song { width: min(130px, 34vw); }
@@ -255,7 +256,6 @@
 <main>
   <section id="cover" data-name="cover">
     <h1 class="hello"><span id="type"></span><span class="cur"></span></h1>
-    <img class="hero-logo" src="logo.svg" width="520" height="220" alt="DBroot">
     <div class="dv-badges">
       <span class="dv-badge">open source</span>
       <span class="dv-badge">quest 3 / 3s</span>
@@ -383,7 +383,7 @@
   </section>
 </main>
 
-<div class="dv-made">DBroot <b>// Fexzploit</b></div>
+<a class="dv-made" href="#cover" aria-label="DBroot"><img src="logo.svg" alt="DBroot logo"></a>
 
 <script>
 (function () {

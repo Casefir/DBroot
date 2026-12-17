@@ -418,11 +418,12 @@ if 'Lfexz/DbrootSiteContent;' not in tf:
     tf = tf.replace(anchor, site_block, 1)
     write(tfp, tf)
 
-# 7. Quest 3S 4183210024500610: hide the "Patched on this firmware" label and
-#    always run the Fugu path (which routes to cve52910_v210).
+# 7. Unsupported / patched Quest 3 / 3S firmware: replace the "Patched on
+#    this firmware" label with the experimental CVE-2026-52910 trigger label
+#    and force execution through Fugu.
 mp = os.path.join(ROOT, 'smali/com/lumi/singularity/ui/activities/MainActivity.smali')
 m = read(mp)
-if 'cond_dbroot_k' not in m:
+if 'cond_dbroot_k_done' not in m:
     old_k = '''.method public final k(Landroid/content/Context;Lj70;Lic0;Lic0;)V
     .locals 9
 
@@ -435,9 +436,21 @@ if 'cond_dbroot_k' not in m:
     const-string v1, "4183210024500610"
     invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v0
-    if-eqz v0, :cond_dbroot_k
+    if-eqz v0, :cond_dbroot_k_not_target
     sget-object p2, Lj70;->e:Lj70;
-    :cond_dbroot_k
+    goto :cond_dbroot_k_done
+    :cond_dbroot_k_not_target
+    sget-object v0, Lj70;->f:Lj70;
+    if-ne p2, v0, :cond_dbroot_k_done
+    invoke-static {p2}, Lcom/lumi/singularity/ui/activities/MainActivity;->q(Lj70;)Z
+    move-result v0
+    if-eqz v0, :cond_dbroot_k_done
+    sget-object v0, Lj70;->e:Lj70;
+    invoke-static {v0}, Lcom/lumi/singularity/ui/activities/MainActivity;->r(Lj70;)Z
+    move-result v0
+    if-nez v0, :cond_dbroot_k_done
+    sget-object p2, Lj70;->e:Lj70;
+    :cond_dbroot_k_done
 
     .line 1
     invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;'''
@@ -462,11 +475,9 @@ if 'cond_dbroot_fugu_status' not in g:
 
     move-object/from16 v7, v46
 
-    sget-object v9, Landroid/os/Build$VERSION;->INCREMENTAL:Ljava/lang/String;
+    sget-object v9, Lj70;->f:Lj70;
 
-    const-string v10, "4183210024500610"
-
-    invoke-virtual {v9, v10}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-static {v9}, Lcom/lumi/singularity/ui/activities/MainActivity;->q(Lj70;)Z
 
     move-result v9
 
@@ -502,22 +513,7 @@ if 'cond_dbroot_patched' not in g:
 
     if-eqz v7, :cond_60
 
-    sget-object v9, Landroid/os/Build$VERSION;->INCREMENTAL:Ljava/lang/String;
-
-    const-string v10, "4183210024500610"
-
-    invoke-virtual {v9, v10}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v9
-
-    if-eqz v9, :cond_dbroot_patched
-
-    const-string v7, "Use Fugu CVE-2026-52910 trigger"
-
-    goto :goto_39
-
-    :cond_dbroot_patched
-    const-string v7, "Patched on this firmware"
+    const-string v7, "Use Fugu experimental trigger"
 
     goto :goto_39'''
     if old_patched not in g:

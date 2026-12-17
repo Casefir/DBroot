@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBroot · Docs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap">
+<style>
+  :root {
+    --bg: #070909;
+    --fg: #e9e9e4;
+    --accent: #ff6a1c;
+    --dim: color-mix(in srgb, var(--fg) 52%, var(--bg));
+    --faint: color-mix(in srgb, var(--fg) 15%, var(--bg));
+    --soft: color-mix(in srgb, var(--fg) 80%, var(--bg));
+    --panel: color-mix(in srgb, var(--fg) 3%, var(--bg));
+    --mono: "JetBrains Mono", Consolas, "Cascadia Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent); color: var(--bg); }
+  a { color: inherit; text-decoration: none; }
+  code { color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, var(--bg)); padding: 1px 5px; border: 1px solid var(--faint); }
+
+  .dv-nav {
+    position: fixed; top: 22px; left: 26px; z-index: 20;
+    display: flex; flex-direction: column; gap: 6px; font-size: 12px;
+  }
+  .dv-nav a { background: var(--bg); padding: 0 4px; width: max-content; color: var(--dim); transition: color .2s; }
+  .dv-nav .me { font-weight: 700; font-size: 14px; margin-bottom: 8px; color: var(--fg); }
+  .dv-nav .me span { color: var(--accent); }
+  .dv-nav a:hover, .dv-nav a.here { color: var(--fg); }
+  .dv-nav a.here:not(.me)::before { content: "> "; color: var(--accent); }
+  .dv-nav .back { color: var(--accent); }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 120px 26px 90px; }
+  .topline { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; color: var(--dim); font-size: 11px; margin-bottom: 30px; }
+  .topline b { color: var(--accent); font-weight: 400; }
+
+  header.hero { border-bottom: 1px dashed var(--faint); padding-bottom: 34px; margin-bottom: 46px; }
+  .ascii {
+    color: var(--accent); font-size: clamp(0.58rem, 2.1vw, 1.05rem); line-height: 1.1;
+    white-space: pre; overflow-x: auto; margin-bottom: 18px;
+    text-shadow: 0 0 14px rgba(255, 106, 28, .28);
+  }
+  h1 { font-size: clamp(28px, 5vw, 52px); font-weight: 700; letter-spacing: -.04em; line-height: 1.08; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--soft); margin-top: 14px; max-width: 72ch; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .badge { font-size: 11px; color: var(--dim); }
+  .badge::before { content: "["; color: var(--accent); }
+  .badge::after { content: "]"; color: var(--accent); }
+
+  section { margin: 0 0 58px; scroll-margin-top: 30px; }
+  .label { color: var(--dim); font-size: 12px; margin-bottom: 14px; }
+  .label::before { content: "// "; color: var(--accent); }
+  h2 { font-size: clamp(22px, 3.4vw, 34px); letter-spacing: -.03em; line-height: 1.15; margin-bottom: 14px; }
+  h3 { font-size: 15px; letter-spacing: -.01em; margin: 24px 0 8px; color: var(--fg); }
+  h3::before { content: "> "; color: var(--accent); }
+  p { color: var(--soft); margin-bottom: 12px; max-width: 78ch; }
+  ul, ol { color: var(--soft); padding-left: 22px; margin: 10px 0 14px; }
+  li { margin-bottom: 8px; }
+  li::marker { color: var(--accent); }
+  strong { color: var(--fg); }
+
+  .warn {
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--faint));
+    background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+    padding: 16px 18px; margin: 18px 0 0; color: var(--soft); font-size: 13px;
+  }
+  .warn b { color: var(--accent); }
+
+  .factgrid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    border: 1px solid var(--faint); margin: 20px 0;
+  }
+  .factgrid div { padding: 16px 18px; border-right: 1px solid var(--faint); }
+  .factgrid div:last-child { border-right: 0; }
+  .factgrid b { display: block; font-size: 20px; letter-spacing: -.03em; line-height: 1.2; margin-bottom: 4px; }
+  .factgrid span { color: var(--dim); font-size: 12px; }
+
+  .steps { list-style: none; padding: 0; counter-reset: step; }
+  .steps > li {
+    counter-increment: step; position: relative; padding: 18px 0 18px 56px;
+    border-bottom: 1px dashed var(--faint); margin: 0;
+  }
+  .steps > li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute; left: 0; top: 16px;
+    color: var(--accent); font-size: 13px; border: 1px solid var(--faint); padding: 2px 6px;
+  }
+  .steps > li::marker { content: none; }
+  .steps h3 { margin: 0 0 6px; }
+  .steps h3::before { content: ""; }
+
+  pre.code {
+    background: var(--panel); border: 1px solid var(--faint); border-left: 2px solid var(--accent);
+    padding: 14px 16px; margin: 12px 0 16px; overflow-x: auto;
+    font-size: 12px; line-height: 1.7; color: var(--fg); white-space: pre;
+  }
+  pre.code .c { color: var(--dim); }
+  pre.code .o { color: var(--accent); }
+
+  .note { border-top: 1px dashed var(--faint); padding-top: 16px; color: var(--dim); font-size: 12px; margin-top: 20px; }
+  .links { border-top: 1px solid var(--faint); margin-top: 26px; }
+  .links a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 6px; border-bottom: 1px solid var(--faint); font-size: clamp(15px, 2vw, 20px); transition: padding .25s, background .25s, color .25s; }
+  .links a span { color: var(--dim); font-size: 12px; }
+  .links a:hover { padding-left: 18px; padding-right: 18px; background: var(--fg); color: var(--bg); }
+  .links a:hover span { color: var(--bg); }
+
+  footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; color: var(--dim); font-size: 11px; border-top: 1px solid var(--faint); padding-top: 18px; }
+  footer b { color: var(--accent); font-weight: 400; }
+
+  @media (max-width: 760px) {
+    .dv-nav { flex-direction: row; flex-wrap: wrap; gap: 10px; top: 12px; left: 12px; right: 12px; align-items: baseline; }
+    .dv-nav .me { margin: 0; }
+    .wrap { padding: 108px 16px 70px; }
+    .factgrid div { border-right: 0; border-bottom: 1px solid var(--faint); }
+    .factgrid div:last-child { border-bottom: 0; }
+    .steps > li { padding-left: 44px; }
+  }
+</style>
+</head>
+<body>
+<nav class="dv-nav" aria-label="Docs navigation">
+  <a class="me" href="../">DB<span>root</span></a>
+  <a class="back" href="../">← main site</a>
+  <a href="https://www.youtube.com/@DBroot-quest" target="_blank" rel="noopener">YouTube ↗</a>
+  <a class="here" href="#overview">Overview</a>
+  <a href="#cve">CVE-2026-52910</a>
+  <a href="#app">Run from DBroot</a>
+  <a href="#manual">Manual ADB</a>
+  <a href="#limits">Limits + fixes</a>
+</nav>
+
+<div class="wrap">
+  <div class="topline">
+    <span><b>DBROOT</b> // documentation</span>
+    <span>build 67 · fexzploit.apk</span>
+  </div>
+
+  <header class="hero" id="overview">
+    <pre class="ascii" aria-hidden="true"> ____   ____   ____    ___   ___   _____
+|  _ \ | __ ) |  _ \  / _ \ / _ \ |_   _|
+| | | ||  _ \ | |_) || | | | | | |  | |
+| |_| || |_) ||  _ &lt; | |_| | |_| |  | |
+|____/ |____/ |_| \_\ \___/ \___/   |_|</pre>
+    <h1>DBroot <span>docs</span></h1>
+    <p class="sub">How to use DBroot / Fexzploit, what the experimental CVE-2026-52910 trigger does, and how to run it on Quest 3S build <code>4183210024500610</code>.</p>
+    <div class="badges">
+      <span class="badge">quest 3 / 3s</span>
+      <span class="badge">cve-2026-52910</span>
+      <span class="badge">experimental</span>
+      <span class="badge">no root on this build</span>
+    </div>
+  </header>
+
+  <section id="cve">
+    <div class="label">01 / cve-2026-52910</div>
+    <h2>What the trigger does</h2>
+    <p>CVE-2026-52910 is an experimental <strong>crash-only</strong> ARM64 trigger for Quest 3S Horizon OS 2.10 build <code>4183210024500610</code>. It does <strong>not</strong> give root. It tries to make the kernel panic and reboot the headset.</p>
+
+    <h3>The bug in simple words</h3>
+    <p>The trigger races a reuseport cBPF program replacement. One thread sends UDP packets on loopback so the kernel is inside <code>reuseport_select_sock()</code>. A second thread replaces the cBPF program attached with <code>SO_ATTACH_REUSEPORT_CBPF</code>. The old <code>struct bpf_prog</code> can be freed without waiting for an RCU grace period.</p>
+    <p>The trigger fills pipe pages with <code>0x41</code> bytes to reclaim the freed vmalloc page. If the kernel uses the stale pointer, it reads the <code>bpf_func</code> field at offset <code>0x30</code> and jumps to <code>0x4141414141414141</code>. That causes a kernel panic and reboot.</p>
+
+    <div class="factgrid">
+      <div><b>4183210024500610</b><span>supported target build</span></div>
+      <div><b>panther</b><span>Quest 3S product name</span></div>
+      <div><b>5.10.252-g3da587732ff5</b><span>kernel on target build</span></div>
+      <div><b>crash-only</b><span>no root, no code execution</span></div>
+    </div>
+
+    <div class="warn">
+      <b>Warning:</b> A successful run panics and reboots the headset. Save your work first. Do not run this on a headset you cannot afford to lose or reset. The race is experimental and was not verified on hardware. This trigger is only for build <code>4183210024500610</code>.
+    </div>
+  </section>
+
+  <section id="app">
+    <div class="label">02 / run from dbroot</div>
+    <h2>Run the trigger from the DBroot app</h2>
+    <p>On patched firmware, the app now marks the <strong>Fugu</strong> option with <em>Experimental CVE-2026-52910 trigger</em>. The Cheese option shows <em>Use Fugu experimental trigger</em> instead of <em>Patched on this firmware</em>. Run always forces the Fugu path on this build.</p>
+
+    <ol class="steps">
+      <li>
+        <h3>Check the firmware build</h3>
+        <p>On the headset, open <strong>Settings → System → Software Update</strong>, or connect USB and run:</p>
+        <pre class="code"><span class="c"># on your PC, with the headset connected over USB</span>
+adb shell getprop ro.build.version.incremental
+<span class="c"># expected output: 4183210024500610</span>
+adb shell getprop ro.product.device
+<span class="c"># expected output: panther</span></pre>
+        <p>If the build is different, this trigger is not for your firmware.</p>
+      </li>
+      <li>
+        <h3>Install the newest DBroot APK</h3>
+        <p>Download <code>Fexzploit.apk</code> from GitHub Releases. Install it on the headset (for example with SideQuest, or <code>adb install -r Fexzploit.apk</code>). Open the app named <strong>DBroot</strong>.</p>
+      </li>
+      <li>
+        <h3>Enable Wireless ADB (port 5555)</h3>
+        <p>The app sends commands with <code>adb -s 127.0.0.1:5555 shell</code>. Enable Developer Mode in the Meta Horizon phone app, then enable Wireless Debugging / ADB on the headset. If the app has a <strong>Setup With Computer</strong> / wireless ADB setup button, run it. Or connect USB from a PC and run:</p>
+        <pre class="code"><span class="c"># USB connected to PC, headset unlocked and USB debugging allowed</span>
+adb devices
+adb tcpip 5555
+<span class="c"># optional check from the PC over Wi-Fi</span>
+adb connect &lt;headset-ip&gt;:5555</pre>
+        <p>Keep the headset awake and connected to Wi-Fi. If the app says <em>Couldn't reach wireless ADB</em>, enable Wireless Debugging and run Setup With Computer first.</p>
+      </li>
+      <li>
+        <h3>Select Fugu and run</h3>
+        <p>In DBroot, keep <strong>Fugu</strong> selected. Its label should read <em>Experimental CVE-2026-52910 trigger</em>. On unsupported or patched firmware, the app selects Fugu and redirects the run to the experimental path automatically. Tap the run / exploit button.</p>
+      </li>
+      <li>
+        <h3>What the app runs</h3>
+        <p>The app pushes the Fugu files and target <code>cve52910_v210</code> to <code>/data/local/tmp/fugu</code>, then starts:</p>
+        <pre class="code">sh /data/local/tmp/fugu/run.sh cve52910_v210</pre>
+        <p><code>run.sh</code> copies the trigger to <code>/data/local/tmp/cve52910_trigger</code>, runs it, and writes output to <code>/data/local/tmp/cve52910.log</code>.</p>
+      </li>
+      <li>
+        <h3>Wait for the panic, or reboot to stop</h3>
+        <p>If the race hits, the headset panics and reboots. If the race misses, the trigger keeps looping and prints <code>[*] still running</code>. Stop it by rebooting the headset (hold the power button), then try again if you want.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="manual">
+    <div class="label">03 / manual adb</div>
+    <h2>Run the trigger manually with ADB</h2>
+    <p>You can run the same trigger without the app. Use this to see the log directly.</p>
+
+    <h3>1. Get the trigger binary</h3>
+    <p>Pull it from the APK you installed, or build it from source on Linux with clang for ARM64:</p>
+    <pre class="code"><span class="c"># pull the prebuilt trigger from Fexzploit.apk</span>
+unzip -o Fexzploit.apk assets/fugu/targets/cve52910_v210/trigger
+mv assets/fugu/targets/cve52910_v210/trigger cve52910_trigger
+
+<span class="c"># or build from source (needs clang with aarch64 target)</span>
+cd exploit/cve52910_arm64
+bash build.sh
+cp trigger ../../cve52910_trigger</pre>
+
+    <h3>2. Push and run</h3>
+    <pre class="code"><span class="c"># check the build first</span>
+adb shell getprop ro.build.version.incremental
+<span class="c"># must be 4183210024500610</span>
+
+adb push cve52910_trigger /data/local/tmp/cve52910_trigger
+adb shell chmod 755 /data/local/tmp/cve52910_trigger
+
+<span class="c"># run in the foreground; watch the output</span>
+adb shell /data/local/tmp/cve52910_trigger</pre>
+
+    <p>Expected output while it tries:</p>
+    <pre class="code"><span class="o">[*] CVE-2026-52910 ARM64 crash trigger starting</span>
+<span class="o">[*] still running</span>
+<span class="o">[*] still running</span>
+<span class="c"># then the headset panics / reboots if the race hits</span></pre>
+
+    <h3>3. Save the log</h3>
+    <pre class="code">adb shell '/data/local/tmp/cve52910_trigger &gt; /data/local/tmp/cve52910.log 2&gt;&amp;1'</pre>
+    <p>Errors such as <code>[-] reuseport socket failed</code> or <code>[-] SO_ATTACH_REUSEPORT_CBPF failed</code> mean the trigger started but the kernel rejected a setup call. If the process exits with code 1, the race did not hit.</p>
+  </section>
+
+  <section id="limits">
+    <div class="label">04 / limits + fixes</div>
+    <h2>Limits and common problems</h2>
+
+    <h3>It still shows "Patched on this firmware"</h3>
+    <p>Install the newest <code>Fexzploit.apk</code> from GitHub Releases. In the current APK, the old label is removed for patched Quest 3 / 3S firmware: Fugu shows <em>Experimental CVE-2026-52910 trigger</em> and Cheese shows <em>Use Fugu experimental trigger</em>. Uninstall the old DBroot app first if the installer refuses the update.</p>
+
+    <h3>This does not root the headset</h3>
+    <p>Build <code>4183210024500610</code> is patched for Lantern, so root is not available. The DBroot Mod Menu needs root and will not work on this build. Supported older builds keep the Lantern root flow.</p>
+
+    <h3>"Couldn't reach wireless ADB"</h3>
+    <p>The app needs ADB on <code>127.0.0.1:5555</code>. Enable Developer Mode and Wireless Debugging, run <strong>Setup With Computer</strong> in DBroot, or connect USB and run <code>adb tcpip 5555</code>. Accept the USB debugging prompt inside the headset.</p>
+
+    <h3>It keeps printing "still running"</h3>
+    <p>The race missed. The trigger loops until it hits or until you stop it. Reboot the headset to stop it, then run again if you want. Do not leave it running for a long time.</p>
+
+    <h3>Other firmware versions</h3>
+    <p>Only run the target on <code>4183210024500610</code> (Quest 3S, kernel <code>5.10.252-g3da587732ff5</code>). Other builds have different kernels and offsets. On unsupported firmware, DBroot selects the experimental Fugu path, but the trigger is still only validated for this target build.</p>
+
+    <h3>Not verified on hardware</h3>
+    <p>No Quest headset or Gorilla Tag fan game was available for testing. The app, trigger, boot animation, and mod menu build and verify as files, but runtime behavior is not verified on a device.</p>
+
+    <div class="links">
+      <a href="../">← Back to DBroot <span>casefir.github.io/DBroot</span></a>
+      <a href="https://github.com/casefir/dbroot/releases" target="_blank" rel="noopener">Downloads on GitHub Releases <span>github.com/casefir/dbroot/releases ↗</span></a>
+      <a href="https://github.com/casefir/dbroot/blob/main/exploit/cve52910_arm64/trigger.c" target="_blank" rel="noopener">trigger.c source <span>exploit/cve52910_arm64/trigger.c ↗</span></a>
+      <a href="https://www.youtube.com/@DBroot-quest" target="_blank" rel="noopener">YouTube channel <span>@DBroot-quest ↗</span></a>
+      <a href="https://github.com/casefir/dbroot" target="_blank" rel="noopener">GitHub repository <span>github.com/casefir/dbroot ↗</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <span>DBroot / Fexzploit docs by casefir</span>
+    <span><b>//</b> end of docs</span>
+  </footer>
+</div>
+</body>
+</html>

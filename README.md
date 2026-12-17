@@ -7,6 +7,7 @@ Modded Singularity builds for Meta Quest 3 and Quest 3S, plus an injectable DBro
 - `Singularity.apk` — original, unmodified APK (v1.0.12, version code 66).
 - `Singularity-Fexz.apk` — previous Fexz build (aligned and signed, app called "DBroot by casefir").
 - `Fexzploit.apk` — DBroot build for Quest 3S build `4183210024500610`. Package ID `casefir.db.root`, version code 67, version name `Fexzploit`, app label **DBroot**. Includes a card that opens the GitHub Pages site `https://casefir.github.io/DBroot/`.
+- `docs/index.html` — DBroot docs site at `https://casefir.github.io/DBroot/docs/` with the CVE-2026-52910 guide. Linked from the top nav of the main site.
 - `DBrootModMenu.apk` — injectable mod menu app for Gorilla Tag fan games. Package ID `casefir.db.modmenu`, app label **DBroot Mod Menu**.
 - `modmenu/` — mod menu source and build:
   - `modmenu/native/dbmenu.c` — injected native menu (IL2CPP mods + GLES2 menu + `eglSwapBuffers` hook).
@@ -31,8 +32,8 @@ Modded Singularity builds for Meta Quest 3 and Quest 3S, plus an injectable DBro
 - `Fexzploit.apk` keeps the Lantern (CVE-2026-98260) root flow for the supported Quest 3 / Quest 3S Horizon OS 2.10 builds:
   - Quest 3: `53145330026600520`, `53145330033300520`.
   - Quest 3S: `4183210006000610` through `4183210021300610`.
-- Quest 3S build `4183210024500610` uses kernel `5.10.252-g3da587732ff5`, which is patched for Lantern. It is routed only to the **experimental CVE-2026-52910 crash-only trigger** (`assets/fugu/targets/cve52910_v210/trigger`, source in `exploit/cve52910_arm64/`). On this build the app shows "Experimental CVE-2026-52910 trigger" on the Fugu option, shows "Use Fugu CVE-2026-52910 trigger" instead of "Patched on this firmware", and forces the Fugu execution path. The trigger does not give root. A successful race makes the headset panic and reboot; if the race misses, the trigger keeps running.
-- Newer builds (`4183210022500610` and newer, and Quest 3 `53145330034700520` and newer) are still not rootable. The app shows the patched status on them.
+- Quest 3S build `4183210024500610` uses kernel `5.10.252-g3da587732ff5`, which is patched for Lantern. It is routed only to the **experimental CVE-2026-52910 crash-only trigger** (`assets/fugu/targets/cve52910_v210/trigger`, source in `exploit/cve52910_arm64/`). On unsupported / patched Quest 3 / 3S firmware the app selects the Fugu path automatically, shows "Experimental CVE-2026-52910 trigger" on Fugu, shows "Use Fugu experimental trigger" instead of "Patched on this firmware" on Cheese, and forces execution through Fugu. The trigger does not give root. A successful race makes the headset panic and reboot; if the race misses, the trigger keeps running. Guide: `docs/index.html` (live at `https://casefir.github.io/DBroot/docs/`).
+- Newer builds (`4183210022500610` and newer, and Quest 3 `53145330034700520` and newer) are still not rootable. The app uses the experimental trigger path on them instead of showing the patched status.
 - Nothing in this repository was run on a Quest headset. Rooting and the crash trigger are not verified on hardware.
 
 ## DBroot Mod Menu

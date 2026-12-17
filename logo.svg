@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" role="img" aria-label="DBroot logo">
+  <defs>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="640" height="270" fill="#070909"/>
+  <!-- headset -->
+  <g filter="url(#glow)">
+    <path d="M258 46 C258 18 382 18 382 46 L382 64" fill="none" stroke="#ff6a1c" stroke-width="8" stroke-linecap="round"/>
+    <path d="M222 66 L255 42 M418 66 L385 42" fill="none" stroke="#ff6a1c" stroke-width="7" stroke-linecap="round"/>
+    <rect x="214" y="58" width="212" height="88" rx="18" fill="#ff6a1c"/>
+    <rect x="231" y="72" width="178" height="60" rx="12" fill="#0b0c0d"/>
+    <circle cx="278" cy="102" r="21" fill="none" stroke="#e9e9e4" stroke-width="6"/>
+    <circle cx="362" cy="102" r="21" fill="none" stroke="#e9e9e4" stroke-width="6"/>
+    <circle cx="278" cy="102" r="7" fill="#ff6a1c"/>
+    <circle cx="362" cy="102" r="7" fill="#ff6a1c"/>
+    <rect x="315" y="116" width="10" height="14" rx="3" fill="#e9e9e4"/>
+    <rect x="315" y="146" width="10" height="9" rx="3" fill="#e9e9e4"/>
+    <circle cx="196" cy="102" r="4" fill="#e9e9e4"/>
+    <circle cx="444" cy="102" r="4" fill="#e9e9e4"/>
+  </g>
+  <!-- wordmark -->
+  <text x="320" y="216" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-size="82" font-weight="700" letter-spacing="-3"><tspan fill="#e9e9e4">DB</tspan><tspan fill="#ff6a1c">root</tspan></text>
+  <text x="320" y="248" text-anchor="middle" font-family="'JetBrains Mono', Consolas, 'Cascadia Mono', Menlo, monospace" font-size="13" letter-spacing="5" fill="#8b8c86">FEXZPLOIT // QUEST 3 / 3S</text>
+</svg>

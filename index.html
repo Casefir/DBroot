@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DBroot · Fexzploit</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap">
@@ -111,7 +112,7 @@
   .hello { font-size: clamp(34px, 7vw, 78px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
   .hello .cur { display: inline-block; width: .55em; height: .95em; background: var(--accent); vertical-align: -0.08em; margin-left: 4px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .hero-logo { margin: 16px auto 0; color: var(--fg); font-size: clamp(0.52rem, 1.75vw, 1rem); line-height: 1.12; white-space: pre; overflow-x: auto; text-align: left; display: inline-block; text-shadow: 0 0 18px rgba(255, 106, 28, 0.22); }
+  .hero-logo { display: block; margin: 18px auto 0; width: min(86vw, 520px); height: auto; filter: drop-shadow(0 0 18px rgba(255, 106, 28, 0.22)); }
   .dv-badges { margin-top: 10px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .dv-badge { font-size: 11px; color: var(--dim); padding: 0 6px; }
   .dv-badge::before { content: "["; color: var(--accent); }
@@ -254,11 +255,7 @@
 <main>
   <section id="cover" data-name="cover">
     <h1 class="hello"><span id="type"></span><span class="cur"></span></h1>
-    <pre class="hero-logo" aria-label="DBroot"> ____   ____   _ __    ___    ___    _
-|  _ \ | __ ) | '__|  / _ \  / _ \ | |_
-| | | ||  _ \ | |    | | | || | | || __|
-| |_| || |_) ||_|    | (_) || (_) || |_
-|____/ |____/         \___/  \___/  \__|</pre>
+    <img class="hero-logo" src="logo.svg" width="520" height="220" alt="DBroot">
     <div class="dv-badges">
       <span class="dv-badge">open source</span>
       <span class="dv-badge">quest 3 / 3s</span>

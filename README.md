@@ -31,7 +31,7 @@ Modded Singularity builds for Meta Quest 3 and Quest 3S, plus an injectable DBro
 - `Fexzploit.apk` keeps the Lantern (CVE-2026-98260) root flow for the supported Quest 3 / Quest 3S Horizon OS 2.10 builds:
   - Quest 3: `53145330026600520`, `53145330033300520`.
   - Quest 3S: `4183210006000610` through `4183210021300610`.
-- Quest 3S build `4183210024500610` uses kernel `5.10.252-g3da587732ff5`, which is patched for Lantern. It is routed only to the **experimental CVE-2026-52910 crash-only trigger** (`assets/fugu/targets/cve52910_v210/trigger`, source in `exploit/cve52910_arm64/`). The trigger does not give root. A successful race makes the headset panic and reboot; if the race misses, the trigger keeps running.
+- Quest 3S build `4183210024500610` uses kernel `5.10.252-g3da587732ff5`, which is patched for Lantern. It is routed only to the **experimental CVE-2026-52910 crash-only trigger** (`assets/fugu/targets/cve52910_v210/trigger`, source in `exploit/cve52910_arm64/`). On this build the app shows "Experimental CVE-2026-52910 trigger" on the Fugu option, shows "Use Fugu CVE-2026-52910 trigger" instead of "Patched on this firmware", and forces the Fugu execution path. The trigger does not give root. A successful race makes the headset panic and reboot; if the race misses, the trigger keeps running.
 - Newer builds (`4183210022500610` and newer, and Quest 3 `53145330034700520` and newer) are still not rootable. The app shows the patched status on them.
 - Nothing in this repository was run on a Quest headset. Rooting and the crash trigger are not verified on hardware.
 

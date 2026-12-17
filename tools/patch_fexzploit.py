@@ -418,4 +418,111 @@ if 'Lfexz/DbrootSiteContent;' not in tf:
     tf = tf.replace(anchor, site_block, 1)
     write(tfp, tf)
 
+# 7. Quest 3S 4183210024500610: hide the "Patched on this firmware" label and
+#    always run the Fugu path (which routes to cve52910_v210).
+mp = os.path.join(ROOT, 'smali/com/lumi/singularity/ui/activities/MainActivity.smali')
+m = read(mp)
+if 'cond_dbroot_k' not in m:
+    old_k = '''.method public final k(Landroid/content/Context;Lj70;Lic0;Lic0;)V
+    .locals 9
+
+    .line 1
+    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;'''
+    new_k = '''.method public final k(Landroid/content/Context;Lj70;Lic0;Lic0;)V
+    .locals 9
+
+    sget-object v0, Landroid/os/Build$VERSION;->INCREMENTAL:Ljava/lang/String;
+    const-string v1, "4183210024500610"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v0
+    if-eqz v0, :cond_dbroot_k
+    sget-object p2, Lj70;->e:Lj70;
+    :cond_dbroot_k
+
+    .line 1
+    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;'''
+    if old_k not in m:
+        raise SystemExit('MainActivity.k anchor not found')
+    m = m.replace(old_k, new_k, 1)
+    write(mp, m)
+
+gp = os.path.join(ROOT, 'smali/gf2.smali')
+g = read(gp)
+if 'cond_dbroot_fugu_status' not in g:
+    old_fugu = '''    .line 330
+    new-instance v6, Ll81;
+
+    move-object/from16 v7, v46
+
+    const/4 v9, 0x0
+
+    invoke-direct {v6, v7, v9}, Ll81;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V'''
+    new_fugu = '''    .line 330
+    new-instance v6, Ll81;
+
+    move-object/from16 v7, v46
+
+    sget-object v9, Landroid/os/Build$VERSION;->INCREMENTAL:Ljava/lang/String;
+
+    const-string v10, "4183210024500610"
+
+    invoke-virtual {v9, v10}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v9
+
+    if-eqz v9, :cond_dbroot_fugu_status
+
+    const-string v9, "Experimental CVE-2026-52910 trigger"
+
+    goto :goto_dbroot_fugu_status
+
+    :cond_dbroot_fugu_status
+    const/4 v9, 0x0
+
+    :goto_dbroot_fugu_status
+    invoke-direct {v6, v7, v9}, Ll81;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V'''
+    if old_fugu not in g:
+        raise SystemExit('gf2 Fugu status anchor not found')
+    g = g.replace(old_fugu, new_fugu, 1)
+if 'cond_dbroot_patched' not in g:
+    old_patched = '''    :cond_5f
+    invoke-static/range {v54 .. v54}, Lcom/lumi/singularity/ui/activities/MainActivity;->q(Lj70;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_60
+
+    const-string v7, "Patched on this firmware"
+
+    goto :goto_39'''
+    new_patched = '''    :cond_5f
+    invoke-static/range {v54 .. v54}, Lcom/lumi/singularity/ui/activities/MainActivity;->q(Lj70;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_60
+
+    sget-object v9, Landroid/os/Build$VERSION;->INCREMENTAL:Ljava/lang/String;
+
+    const-string v10, "4183210024500610"
+
+    invoke-virtual {v9, v10}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v9
+
+    if-eqz v9, :cond_dbroot_patched
+
+    const-string v7, "Use Fugu CVE-2026-52910 trigger"
+
+    goto :goto_39
+
+    :cond_dbroot_patched
+    const-string v7, "Patched on this firmware"
+
+    goto :goto_39'''
+    if old_patched not in g:
+        raise SystemExit('gf2 patched status anchor not found')
+    g = g.replace(old_patched, new_patched, 1)
+write(gp, g)
+
 print('patched', ROOT, 'cert', CERT_SHA256)

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440">
+  <defs>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#e9e9e4" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6a1c" stop-opacity="0.20"/>
+      <stop offset="55%" stop-color="#ff6a1c" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#070909" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softglow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="2560" height="1440" fill="#070909"/>
+  <rect width="2560" height="1440" fill="url(#grid)"/>
+  <ellipse cx="1280" cy="720" rx="980" ry="480" fill="url(#glow)"/>
+
+  <!-- faded background wordmark outside the safe area -->
+  <text x="80" y="1330" font-family="'Noto Sans Mono', monospace" font-size="290" font-weight="700" fill="#e9e9e4" fill-opacity="0.025">DBroot</text>
+  <text x="1740" y="310" font-family="'Noto Sans Mono', monospace" font-size="150" font-weight="700" fill="#ff6a1c" fill-opacity="0.06">// FEXZPLOIT</text>
+  <text x="120" y="330" font-family="'Noto Sans Mono', monospace" font-size="26" fill="#8b8c86" letter-spacing="3">// DBROOT</text>
+  <text x="120" y="372" font-family="'Noto Sans Mono', monospace" font-size="26" fill="#8b8c86" letter-spacing="3">// QUEST 3 / 3S</text>
+  <text x="120" y="414" font-family="'Noto Sans Mono', monospace" font-size="26" fill="#ff6a1c" letter-spacing="3">// OPEN SOURCE</text>
+  <text x="2440" y="330" text-anchor="end" font-family="'Noto Sans Mono', monospace" font-size="26" fill="#8b8c86" letter-spacing="2">youtube.com/@DBroot-quest</text>
+  <text x="2440" y="372" text-anchor="end" font-family="'Noto Sans Mono', monospace" font-size="26" fill="#8b8c86" letter-spacing="2">github.com/Casefir/DBroot</text>
+
+  <line x1="120" y1="470" x2="120" y2="1160" stroke="#ff6a1c" stroke-opacity="0.35" stroke-width="3"/>
+  <line x1="2440" y1="280" x2="2440" y2="970" stroke="#ff6a1c" stroke-opacity="0.35" stroke-width="3"/>
+
+  <!-- main safe-area content (within 1546 x 423 center area) -->
+  <g>
+    <!-- headset mark -->
+    <g transform="translate(672 596)" filter="url(#softglow)">
+      <path d="M118 34 C118 2 242 2 242 34 L242 58" fill="none" stroke="#ff6a1c" stroke-width="10" stroke-linecap="round"/>
+      <path d="M96 60 C48 70 14 92 14 118" fill="none" stroke="#ff6a1c" stroke-width="9" stroke-linecap="round"/>
+      <path d="M264 60 C312 70 346 92 346 118" fill="none" stroke="#ff6a1c" stroke-width="9" stroke-linecap="round"/>
+      <rect x="62" y="56" width="204" height="118" rx="24" fill="#ff6a1c"/>
+      <rect x="82" y="74" width="164" height="82" rx="16" fill="#0b0c0d"/>
+      <circle cx="137" cy="115" r="29" fill="none" stroke="#e9e9e4" stroke-width="8"/>
+      <circle cx="231" cy="115" r="29" fill="none" stroke="#e9e9e4" stroke-width="8"/>
+      <circle cx="137" cy="115" r="10" fill="#ff6a1c"/>
+      <circle cx="231" cy="115" r="10" fill="#ff6a1c"/>
+      <rect x="180" y="134" width="8" height="18" rx="3" fill="#e9e9e4"/>
+      <rect x="180" y="154" width="8" height="9" rx="2" fill="#e9e9e4"/>
+      <circle cx="262" cy="115" r="6" fill="#e9e9e4"/>
+      <circle cx="106" cy="115" r="6" fill="#e9e9e4"/>
+    </g>
+
+    <!-- wordmark -->
+    <text x="1036" y="556" font-family="'Noto Sans Mono', monospace" font-size="25" font-weight="700" fill="#ff6a1c" letter-spacing="7">[ YOUTUBE ]</text>
+    <line x1="1038" y1="580" x2="1212" y2="580" stroke="#ff6a1c" stroke-width="3"/>
+    <text x="1028" y="792" font-family="'Noto Sans Mono', monospace" font-size="228" font-weight="700" letter-spacing="-6"><tspan fill="#e9e9e4">DB</tspan><tspan fill="#ff6a1c">root</tspan></text>
+    <text x="1038" y="852" font-family="'Noto Sans Mono', monospace" font-size="35" font-weight="700" fill="#e9e9e4" letter-spacing="5">FEXZPLOIT // QUEST 3 / 3S</text>
+    <text x="1038" y="900" font-family="'Noto Sans Mono', monospace" font-size="23" fill="#9a9b95" letter-spacing="2">MOD MENU  /  BOOT ANIMATION  /  CVE-2026-52910</text>
+  </g>
+
+  <!-- bottom strip -->
+  <line x1="640" y1="1210" x2="1920" y2="1210" stroke="#e9e9e4" stroke-opacity="0.12" stroke-width="1"/>
+  <text x="1280" y="1260" text-anchor="middle" font-family="'Noto Sans Mono', monospace" font-size="25" fill="#8b8c86" letter-spacing="3">casefir.github.io/DBroot  //  DBROOT DOCS  //  OPEN SOURCE</text>
+</svg>

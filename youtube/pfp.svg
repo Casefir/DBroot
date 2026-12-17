@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#e9e9e4" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#ff6a1c" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#070909" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softglow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="#070909"/>
+  <rect width="800" height="800" fill="url(#grid)"/>
+  <rect width="800" height="800" fill="url(#glow)"/>
+
+  <!-- orbit rings and dots -->
+  <circle cx="400" cy="400" r="356" fill="none" stroke="#ff6a1c" stroke-opacity="0.30" stroke-width="2" stroke-dasharray="8 12"/>
+  <circle cx="400" cy="400" r="300" fill="none" stroke="#e9e9e4" stroke-opacity="0.08" stroke-width="1"/>
+  <circle cx="400" cy="44" r="6" fill="#e9e9e4"/>
+  <circle cx="700" cy="570" r="6" fill="#e9e9e4"/>
+  <circle cx="100" cy="570" r="6" fill="#e9e9e4"/>
+  <circle cx="400" cy="756" r="5" fill="#ff6a1c"/>
+
+  <!-- headset mark -->
+  <g transform="translate(218 175) scale(1.15)" filter="url(#softglow)">
+    <path d="M118 34 C118 2 242 2 242 34 L242 58" fill="none" stroke="#ff6a1c" stroke-width="10" stroke-linecap="round"/>
+    <path d="M96 60 C48 70 14 92 14 118" fill="none" stroke="#ff6a1c" stroke-width="9" stroke-linecap="round"/>
+    <path d="M264 60 C312 70 346 92 346 118" fill="none" stroke="#ff6a1c" stroke-width="9" stroke-linecap="round"/>
+    <rect x="62" y="56" width="204" height="118" rx="24" fill="#ff6a1c"/>
+    <rect x="82" y="74" width="164" height="82" rx="16" fill="#0b0c0d"/>
+    <circle cx="137" cy="115" r="29" fill="none" stroke="#e9e9e4" stroke-width="8"/>
+    <circle cx="231" cy="115" r="29" fill="none" stroke="#e9e9e4" stroke-width="8"/>
+    <circle cx="137" cy="115" r="10" fill="#ff6a1c"/>
+    <circle cx="231" cy="115" r="10" fill="#ff6a1c"/>
+    <rect x="180" y="134" width="8" height="18" rx="3" fill="#e9e9e4"/>
+    <rect x="180" y="154" width="8" height="9" rx="2" fill="#e9e9e4"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="400" y="590" text-anchor="middle" font-family="'Noto Sans Mono', monospace" font-size="112" font-weight="700" letter-spacing="-3"><tspan fill="#e9e9e4">DB</tspan><tspan fill="#ff6a1c">root</tspan></text>
+  <text x="400" y="640" text-anchor="middle" font-family="'Noto Sans Mono', monospace" font-size="25" font-weight="700" fill="#e9e9e4" letter-spacing="6">FEXZPLOIT</text>
+  <text x="400" y="676" text-anchor="middle" font-family="'Noto Sans Mono', monospace" font-size="19" fill="#9a9b95" letter-spacing="4">QUEST 3 / 3S</text>
+</svg>
